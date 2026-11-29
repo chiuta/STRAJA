@@ -64,3 +64,13 @@ test('sortApps și eventKindKey', () => {
   assert.deepEqual(l.map((x) => x.label), ['C', 'A', 'B']);
   assert.equal(Core.eventKindKey('perm:images'), 'perm_images');
 });
+
+test('buildAnonSummary: doar numere, fără etichete sau pachete de aplicații', () => {
+  const apps = [dec({ label: 'SecretApp', pkg: 'com.secret.app', notif: true }), dec({ label: 'Reader', pkg: 'com.reader', a11y: true, readsScreen: true })];
+  const sum = Core.buildAnonSummary({ device: Core.deviceRisk(apps), ts: Date.UTC(2026, 10, 29), hasAssistant: true });
+  assert.equal(sum.date, '2026-11-29');
+  assert.equal(sum.counts.notif, 1); assert.equal(sum.counts.a11y, 1); assert.equal(sum.counts.reads, 1);
+  assert.equal(sum.hasAssistant, true);
+  const json = JSON.stringify(sum);
+  assert.ok(!/SecretApp|Reader|com\.secret|com\.reader/.test(json), 'rezumatul conține nume de aplicații');
+});

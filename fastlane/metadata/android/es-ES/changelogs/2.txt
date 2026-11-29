@@ -1,0 +1,1 @@
+Corrección: pantalla negra al iniciar.

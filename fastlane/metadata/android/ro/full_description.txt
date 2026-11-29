@@ -1,0 +1,14 @@
+STRAJA arată ce aplicații îți pot citi notificările, ecranul, pozele și SMS-urile, te avertizează când una nouă primește acces și te duce la ecranul exact de setări ca să îl retragi. Offline, fără conturi, fără permisiunea INTERNET.
+
+Cele patru căi de acces: notificările (un ascultător vede fiecare mesaj în clipa afișării), accesibilitatea (un serviciu poate citi ecranul și atinge în locul tău), asistentul digital și permisiunile pentru poze/SMS.
+
+• Audit al accesului, cu scor de risc pentru fiecare aplicație și pentru întregul telefon
+• Monitor în fundal care te anunță la fiecare acces nou, comparat cu o stare de referință
+• Un singur gest până la pagina exactă din setările sistemului; STRAJA nu schimbă nimic pe ascuns
+• Acces temporar, cu memento după 15 minute, 1 oră, 4 ore sau o zi
+• Ghid de protecție: listă de 12 puncte, memento săptămânal, mesaj pentru cunoscuți
+• 8 limbi, teme luminoasă și întunecată, capturile de ecran ale aplicației blocate, backup dezactivat
+
+Limite sincere: STRAJA nu poate opri un agent, pentru că Android nu permite unei aplicații să retragă accesul alteia; arată, avertizează și te duce la ecranul potrivit. Nu poate bloca capturile de ecran făcute de alte aplicații. Lista agenților AI cunoscuți este orientativă.
+
+Gratuită și open source (MIT). Fără analiză de utilizare, fără reclame, fără servere.

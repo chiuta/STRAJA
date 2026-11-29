@@ -1,0 +1,1 @@
+Mostra que apps podem ler suas notificações, tela e fotos

@@ -43,6 +43,14 @@ A STRAJA megmutatja, mely appok olvashatják az értesítéseit, a képernyőjé
 
 _Az iPhone-fájl nincs Apple fejlesztői tanúsítvánnyal aláírva; a telepítőeszközök a saját Apple-azonosítójával írják alá._
 
+## iPhone: telepítés 3 lépésben
+
+1. Telepítse számítógépre az AltStore-t (AltServer) vagy a Sideloadly-t, és csatlakoztassa az iPhone-t kábellel. Töltse le a `STRAJA-ios-unsigned.ipa` fájlt a legfrissebb kiadásból.
+2. Nyissa meg az IPA-t az AltStore-ral vagy a Sideloadly-val, és jelentkezzen be a saját Apple ID-jával; az eszköz ezzel írja alá az alkalmazást. Az ingyenes Apple ID-s aláírás 7 napig érvényes, utána újra alá kell írni az alkalmazást.
+3. Az iPhone-on: Beállítások → Általános → VPN és eszközkezelés → bízzon meg az Apple ID-profiljában, és kapcsolja be a Fejlesztői módot (Beállítások → Adatvédelem és biztonság), ha az iOS kéri. Ezután nyissa meg a STRAJA-t.
+
+_Valódi iPhone-on nem teszteltük; a lépések az eszközök dokumentált működését és az Apple ingyenes aláírási szabályait követik. iPhone-on csak az útmutató mód érhető el (más alkalmazások auditja nélkül)._
+
 ## Őszinte korlátok
 
 - A STRAJA nem tud megállítani egy ügynököt. Az Android és az iOS nem engedi, hogy egy app visszavonja a másikét; megmutatja, figyelmeztet, és a megfelelő képernyőre viszi.

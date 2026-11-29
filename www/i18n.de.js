@@ -117,6 +117,7 @@
     'settings.secure': 'Geschützter Bildschirm',
     'settings.secure.d': 'Blockiert Screenshots und verhindert, dass Assistenten und Agenten den STRAJA-Bildschirm lesen (Android).',
     'settings.export': 'Bericht kopieren', 'settings.export.done': 'Bericht kopiert',
+    'home.review': 'Apps prüfen und Zugriff entziehen', 'settings.exportimg': 'Bericht als Bild speichern (ohne App-Namen)', 'img.title': 'Datenschutzbericht', 'img.note': 'Keine App-Namen, keine persönlichen Daten.', 'img.hint': 'Speichern Sie das Bild oder machen Sie einen Screenshot.', 'img.save': 'Bild speichern', 'img.close': 'Schließen', 'img.alt': 'Bild des Datenschutzberichts: Risiko {risk} von 100',
     'settings.reset': 'Alle STRAJA-Daten löschen', 'settings.reset.confirm': 'Alle lokalen STRAJA-Daten löschen?',
     'about.title': 'Info und Grenzen',
     'about.privacy': 'Ohne Internet: Die App hat keine INTERNET-Berechtigung und keine Konten, Analyse oder Werbung. Alles, was Sie sehen, bleibt auf dem Handy.',

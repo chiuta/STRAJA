@@ -1,0 +1,1 @@
+Correzione: schermo nero all'avvio.

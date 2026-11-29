@@ -1,0 +1,14 @@
+STRAJA shows which apps can read your notifications, your screen, your photos and your SMS, warns you when a new one gets access, and walks you to the exact settings screen to revoke it. Offline, no accounts, no INTERNET permission.
+
+The four access routes: notifications (a listener sees every message when it is displayed), accessibility (a service can read the screen and tap for you), the digital assistant, and photo/SMS permissions.
+
+• Access audit with a risk score per app and for the whole phone
+• Background monitor that notifies you about every new access, compared with a baseline
+• One tap to the exact system settings page; STRAJA never changes anything silently
+• Temporary access with a reminder after 15 minutes, 1 hour, 4 hours or a day
+• Protection guide: 12-item checklist, weekly review reminder, message for your contacts
+• 8 languages, light and dark themes, screenshots of the app itself blocked, backup disabled
+
+Honest limits: STRAJA cannot stop an agent, because Android does not let one app revoke another's access; it shows, warns and takes you to the right screen. It cannot block screenshots taken by other apps. The list of known AI agents is indicative.
+
+Free and open source (MIT). No analytics, no ads, no servers.

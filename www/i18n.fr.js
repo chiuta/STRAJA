@@ -117,6 +117,7 @@
     'settings.secure': 'Écran protégé',
     'settings.secure.d': 'Bloque les captures d’écran et empêche assistants et agents de lire l’écran de STRAJA (Android).',
     'settings.export': 'Copier le rapport', 'settings.export.done': 'Rapport copié',
+    'home.review': 'Vérifier les apps et retirer l\'accès', 'settings.exportimg': 'Enregistrer le rapport en image (sans noms d\'apps)', 'img.title': 'Rapport de confidentialité', 'img.note': 'Aucun nom d\'app, aucune donnée personnelle.', 'img.hint': 'Enregistrez l\'image ou faites-en une capture d\'écran.', 'img.save': 'Enregistrer l\'image', 'img.close': 'Fermer', 'img.alt': 'Image du rapport de confidentialité : risque {risk} sur 100',
     'settings.reset': 'Supprimer toutes les données de STRAJA', 'settings.reset.confirm': 'Supprimer toutes les données locales de STRAJA ?',
     'about.title': 'À propos et limites',
     'about.privacy': 'Sans internet : l’appli n’a pas l’autorisation INTERNET, ni comptes, ni analyse, ni publicité. Tout ce que vous voyez reste sur le téléphone.',

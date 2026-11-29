@@ -43,6 +43,14 @@ STRAJA îți arată ce aplicații pot citi notificările, ecranul, pozele și SM
 
 _Fișierul pentru iPhone nu este semnat cu un certificat de dezvoltator Apple; uneltele de instalare îl semnează cu propriul tău Apple ID._
 
+## iPhone: instalare în 3 pași
+
+1. Pe un calculator, instalează AltStore (AltServer) sau Sideloadly și conectează iPhone-ul cu un cablu. Descarcă `STRAJA-ios-unsigned.ipa` din ultima versiune.
+2. Deschide IPA-ul cu AltStore sau Sideloadly și autentifică-te cu propriul Apple ID; aplicația este semnată cu el de către instrument. Semnătura cu Apple ID gratuit durează 7 zile, apoi aplicația trebuie semnată din nou.
+3. Pe iPhone: Setări → General → Administrare VPN și dispozitiv → acordă încredere profilului tău Apple ID și activează Modul dezvoltator (Setări → Confidențialitate și securitate) dacă iOS îl cere. Apoi deschide STRAJA.
+
+_Netestat de noi pe un iPhone real; pașii urmează comportamentul documentat al acestor instrumente și regulile Apple pentru semnarea gratuită. Pe iPhone există doar modul ghid (fără audit al altor aplicații)._
+
 ## Limite oneste
 
 - STRAJA nu poate opri un agent. Android și iOS nu permit unei aplicații să retragă accesul alteia; ea arată, avertizează și te duce la ecranul potrivit.

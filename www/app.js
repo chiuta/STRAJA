@@ -145,7 +145,7 @@
     }).join('');
     return h + banner +
       '<section class="card hero"><div class="gwrap">' + gauge(d.risk, d.level) + '</div><div><h2 class="lvl ' + d.level + '">' + esc(t('level.' + d.level)) + '</h2>' +
-      '<p>' + esc(summary) + '</p><p class="muted small">' + esc(t('home.lastscan', { when: fmtTime(S.scan.ts) })) + '</p>' + scanBtn + '</div></section>' +
+      '<p>' + esc(summary) + '</p><p class="muted small">' + esc(t('home.lastscan', { when: fmtTime(S.scan.ts) })) + '</p><div class="acts">' + scanBtn + btn('review', t('home.review'), {}) + '</div></div></section>' +
       '<section class="card"><h2>' + esc(t('home.channels')) + '</h2><div class="chans">' + chans + '</div></section>' +
       (top ? '<section class="card"><h2>' + esc(t('home.top')) + '</h2><ul class="list">' + top + '</ul></section>' : '') +
       hygieneBlock() + whyCard();
@@ -297,7 +297,7 @@
       '<label class="lbl" for="lg">' + esc(t('settings.lang')) + '</label><select id="lg" class="inp" data-chg="lang">' + langs + '</select>' +
       '<label class="lbl" for="th">' + esc(t('settings.theme')) + '</label><select id="th" class="inp" data-chg="theme">' + themes + '</select>' +
       (isAndroid ? '<label class="switch"><input type="checkbox" data-chg="secure"' + (ui.secure ? ' checked' : '') + '><span>' + esc(t('settings.secure')) + '</span></label><p class="muted small">' + esc(t('settings.secure.d')) + '</p>' : '') +
-      '<div class="acts">' + (S.scan ? btn('export', t('settings.export'), {}) : '') + btn('reset', t('settings.reset'), {}, 'btn small danger') + '</div></section>' +
+      '<div class="acts">' + (S.scan ? btn('export', t('settings.export'), {}) + btn('export-img', t('settings.exportimg'), {}) : '') + btn('reset', t('settings.reset'), {}, 'btn small danger') + '</div></section>' +
       '<section class="card"><h2>' + esc(t('about.title')) + '</h2><p>' + esc(t('about.privacy')) + '</p><h3>' + esc(t('about.limits.title')) + '</h3><ul class="plain">' + limits + '</ul>' +
       '<p class="muted small">' + esc(t('about.src')) + '</p><p class="muted small">' + esc(t('about.version', { v: VERSION })) + '</p></section>';
   }
@@ -312,6 +312,55 @@
 
   // ---------------------------------------------------------------- acțiuni
   var toastTimer;
+  // ---- raport ca imagine (canvas local; conține doar numere, fără nume de aplicații)
+  var LEVEL_COLOR = { low: '#1b7f4b', medium: '#b86e00', high: '#c0262d' };
+  function reportImage(sum) {
+    var cv = document.createElement('canvas'), W = 720, H = 900;
+    cv.width = W; cv.height = H;
+    var g = cv.getContext && cv.getContext('2d');
+    if (!g) return null;
+    var font = 'system-ui, "Segoe UI", Roboto, Arial, sans-serif', col = LEVEL_COLOR[sum.level] || '#14212b';
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#0b6e7f'; g.fillRect(0, 0, W, 12);
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    g.fillStyle = '#14212b'; g.font = '700 40px ' + font; g.fillText('STRAJA', 48, 84);
+    g.fillStyle = '#55646f'; g.font = '28px ' + font; g.fillText(t('img.title'), 48, 126);
+    g.fillText(sum.date, 48, 164);
+    // cadran
+    var cx = W / 2, cy = 330, r = 120;
+    g.lineWidth = 22; g.lineCap = 'round';
+    g.strokeStyle = '#d5dde3'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = col; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.01, sum.risk / 100)); g.stroke();
+    g.textAlign = 'center'; g.fillStyle = '#14212b'; g.font = '700 84px ' + font; g.fillText(String(sum.risk), cx, cy + 28);
+    g.fillStyle = '#55646f'; g.font = '26px ' + font; g.fillText('/ 100', cx, cy + 66);
+    g.fillStyle = col; g.font = '700 36px ' + font; g.fillText(t('level.' + sum.level), cx, 516);
+    // numere pe căi
+    var rows = [['ch.notif', sum.counts.notif], ['ch.a11y', sum.counts.a11y], ['ch.assistant', sum.counts.assistant], ['ch.media', sum.counts.media]];
+    g.textAlign = 'left'; g.font = '30px ' + font;
+    rows.forEach(function (row, i) {
+      var y = 590 + i * 58;
+      g.fillStyle = '#eaf1f5'; g.fillRect(48, y - 38, W - 96, 48);
+      g.fillStyle = '#14212b'; g.fillText(t(row[0]), 64, y);
+      g.textAlign = 'right'; g.font = '700 30px ' + font; g.fillText(String(row[1]), W - 64, y); g.textAlign = 'left'; g.font = '30px ' + font;
+    });
+    g.fillStyle = '#55646f'; g.font = '24px ' + font; g.fillText(t('img.note'), 48, H - 40);
+    try { return cv.toDataURL('image/png'); } catch (e) { return null; }
+  }
+  function showImage(url, sum) {
+    closeImage();
+    var m = document.createElement('div');
+    m.id = 'imgmodal'; m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'imgmodal-t');
+    m.innerHTML = '<div class="card"><h2 id="imgmodal-t">' + esc(t('img.title')) + '</h2>' +
+      '<img src="' + url + '" alt="' + esc(t('img.alt', { risk: sum.risk })) + '">' +
+      '<p class="muted small">' + esc(t('img.hint')) + '</p><div class="acts">' +
+      '<a class="btn primary" id="imgsave" href="' + url + '" download="straja-report-' + sum.date + '.png">' + esc(t('img.save')) + '</a>' +
+      '<button type="button" class="btn" data-act="close">' + esc(t('img.close')) + '</button></div></div>';
+    document.body.appendChild(m);
+    var c = m.querySelector('[data-act="close"]'); if (c) c.focus();
+    m.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeImage(); });
+  }
+  function closeImage() { var m = $('imgmodal'); if (m) m.remove(); }
+
   function toast(msg) {
     var el = $('toast');
     el.textContent = msg; el.classList.add('show');
@@ -440,6 +489,15 @@
       var txt = Core.buildReport(t, { device: d, apps: Core.sortApps(list), ts: S.scan && S.scan.ts });
       toast((await copy(txt)) ? t('settings.export.done') : t('err.settings'));
     },
+    review: function () { ui.tab = 'apps'; ui.filter = 'all'; ui.q = ''; render(); },
+    'export-img': function () {
+      var d = Core.deviceRisk(apps());
+      var sum = Core.buildAnonSummary({ device: d, ts: S.scan && S.scan.ts, hasAssistant: !!(S.scan && S.scan.assistantPkg) });
+      var url = reportImage(sum);
+      if (!url) { toast(t('err.settings')); return; }
+      showImage(url, sum);
+    },
+    close: function () { closeImage(); },
     reset: async function () {
       if (!window.confirm(t('settings.reset.confirm'))) return;
       try { if (LN) { await LN.cancel({ notifications: S.temps.map(function (x) { return { id: x.id }; }).concat([{ id: 1001 }]) }); } } catch (e) { /* nimic de anulat */ }

@@ -118,10 +118,24 @@
     return L.join('\n');
   }
 
+  /**
+   * Rezumat anonim pentru raportul-imagine: doar numere și nivel, NICIO etichetă, pachet sau nume de aplicație.
+   * ctx: { device (rezultatul deviceRisk), ts, hasAssistant }
+   */
+  function buildAnonSummary(ctx) {
+    var d = ctx.device, c = d.counts;
+    return {
+      date: new Date(ctx.ts || Date.now()).toISOString().slice(0, 10),
+      risk: d.risk, level: d.level,
+      counts: { notif: c.notif, a11y: c.a11y, reads: c.reads, assistant: c.assistant, media: c.media, ai: c.ai },
+      hasAssistant: !!ctx.hasAssistant
+    };
+  }
+
   return {
     W: W, PERM_KEYS: PERM_KEYS, DECL_KEYS: DECL_KEYS, KIND_KEYS: KIND_KEYS, LEVELS: LEVELS,
     detectAi: detectAi, appRisk: appRisk, levelOf: levelOf, deviceRisk: deviceRisk,
     applicable: applicable, progress: progress, sortApps: sortApps,
-    eventKindKey: eventKindKey, buildReport: buildReport
+    eventKindKey: eventKindKey, buildReport: buildReport, buildAnonSummary: buildAnonSummary
   };
 });

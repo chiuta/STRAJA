@@ -1,0 +1,14 @@
+STRAJA zeigt, welche Apps Ihre Benachrichtigungen, Ihren Bildschirm, Ihre Fotos und Ihre SMS lesen können, warnt Sie, wenn eine neue Zugriff erhält, und führt Sie zum genauen Einstellungsbildschirm, um ihn zu entziehen. Offline, ohne Konto, ohne INTERNET-Berechtigung.
+
+Die vier Zugriffswege: Benachrichtigungen (ein Listener sieht jede Nachricht, sobald sie angezeigt wird), Bedienungshilfen (ein Dienst kann den Bildschirm lesen und für Sie tippen), der digitale Assistent und die Berechtigungen für Fotos/SMS.
+
+• Zugriffsprüfung mit Risikowert pro App und für das ganze Handy
+• Hintergrundüberwachung, die jeden neuen Zugriff gegenüber einer Referenz meldet
+• Ein Tipp bis zur genauen Systemeinstellungsseite; STRAJA ändert nie etwas heimlich
+• Zeitweiser Zugriff mit Erinnerung nach 15 Minuten, 1 Stunde, 4 Stunden oder einem Tag
+• Schutzleitfaden: Checkliste mit 12 Punkten, wöchentliche Erinnerung, Nachricht für Ihre Kontakte
+• 8 Sprachen, helles und dunkles Design, Screenshots der App blockiert, Backup deaktiviert
+
+Ehrliche Grenzen: STRAJA kann einen Agenten nicht stoppen, denn Android lässt eine App den Zugriff einer anderen nicht entziehen; sie zeigt, warnt und führt Sie zum richtigen Bildschirm. Screenshots anderer Apps kann sie nicht blockieren. Die Liste bekannter KI-Agenten ist nur ein Anhaltspunkt.
+
+Kostenlos und Open Source (MIT). Keine Analyse, keine Werbung, keine Server.

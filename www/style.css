@@ -97,3 +97,8 @@ summary { cursor: pointer; font-weight: 600; min-height: 32px; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (max-width: 380px) { .hero { flex-direction: column; text-align: center; } .chans { grid-template-columns: 1fr; } }
+
+.modal { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
+.modal .card { max-width: 420px; width: 100%; margin: 0; }
+.modal img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }

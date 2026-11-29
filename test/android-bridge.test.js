@@ -47,7 +47,8 @@ function bootAndroid({ lang = 'de' } = {}) {
 
 test('Android real: pagina se randează cu native-bridge.js + capacitor.js (nu rămâne ecran gol)', async () => {
   const b = bootAndroid();
-  await tick(80);
+  // așteaptă (max 3 s) apelurile native asincrone; un 80 ms fix era instabil pe mașini încărcate
+  for (let i = 0; i < 60 && !b.posted.some((d) => d.methodName === 'setTexts'); i++) await tick(50);
   assert.equal(b.w.Capacitor.getPlatform(), 'android');
   assert.deepEqual(b.errors, []);
   assert.ok(b.$('#view').textContent.length > 80, 'interfața nu s-a randat');

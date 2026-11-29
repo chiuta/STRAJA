@@ -43,6 +43,14 @@ In November 2026 a news article warned that AI agents with the right permissions
 
 _The iPhone file is not signed with an Apple developer certificate; sideloading tools sign it with your own Apple ID._
 
+## iPhone: install in 3 steps
+
+1. On a computer, install AltStore (AltServer) or Sideloadly and connect the iPhone with a cable. Download `STRAJA-ios-unsigned.ipa` from the latest release.
+2. Open the IPA with AltStore or Sideloadly and sign in with your own Apple ID; the tool signs the app with it. A free Apple ID signature lasts 7 days, so the app must be re-signed after that.
+3. On the iPhone: Settings → General → VPN & Device Management → trust your Apple ID profile, and turn on Developer Mode (Settings → Privacy & Security) if iOS asks. Then open STRAJA.
+
+_Not tested by us on a real iPhone; the steps follow the documented behaviour of these tools and Apple's free-signing rules. iPhone mode is the guide only (no audit of other apps)._
+
 ## Honest limits
 
 - STRAJA cannot stop an agent. Android and iOS do not let one app revoke another's access; it shows, warns and takes you to the right screen.

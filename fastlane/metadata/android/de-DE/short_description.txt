@@ -1,0 +1,1 @@
+Zeigt, welche Apps Benachrichtigungen, Bildschirm und Fotos lesen können

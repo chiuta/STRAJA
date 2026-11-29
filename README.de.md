@@ -43,6 +43,14 @@ Im November 2026 warnte ein Presseartikel, dass KI-Agenten mit den passenden Ber
 
 _Die iPhone-Datei ist nicht mit einem Apple-Entwicklerzertifikat signiert; Sideloading-Werkzeuge signieren sie mit Ihrer eigenen Apple-ID._
 
+## iPhone: Installation in 3 Schritten
+
+1. Installieren Sie auf einem Computer AltStore (AltServer) oder Sideloadly und verbinden Sie das iPhone per Kabel. Laden Sie `STRAJA-ios-unsigned.ipa` aus dem neuesten Release herunter.
+2. Öffnen Sie die IPA mit AltStore oder Sideloadly und melden Sie sich mit Ihrer eigenen Apple-ID an; das Tool signiert die App damit. Eine Signatur mit kostenloser Apple-ID hält 7 Tage, danach muss die App neu signiert werden.
+3. Auf dem iPhone: Einstellungen → Allgemein → VPN & Geräteverwaltung → Ihrem Apple-ID-Profil vertrauen und den Entwicklermodus aktivieren (Einstellungen → Datenschutz & Sicherheit), falls iOS danach fragt. Danach STRAJA öffnen.
+
+_Von uns nicht auf einem echten iPhone getestet; die Schritte folgen dem dokumentierten Verhalten dieser Tools und Apples Regeln für kostenloses Signieren. Auf dem iPhone gibt es nur den Leitfaden-Modus (keine Prüfung anderer Apps)._
+
 ## Ehrliche Grenzen
 
 - STRAJA kann einen Agenten nicht stoppen. Android und iOS erlauben einer App nicht, den Zugriff einer anderen zu entziehen; sie zeigt, warnt und führt Sie zur richtigen Seite.

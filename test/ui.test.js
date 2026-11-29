@@ -227,3 +227,40 @@ test('fără resurse externe: nicio URL http(s) în www/', () => {
     assert.doesNotMatch(s, /https?:\/\//, 'URL extern în ' + f);
   }
 });
+
+test('raport-imagine: fără nume de aplicații în imagine; dialog accesibil; butonul „Verifică” duce la aplicații', async () => {
+  const drawn = [];
+  const b = boot({
+    pre: (w) => {
+      const ctx = new Proxy({}, { get: (_, k) => (k === 'fillText' ? (s) => drawn.push(String(s)) : () => {}), set: () => true });
+      w.HTMLCanvasElement.prototype.getContext = () => ctx;
+      w.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/png;base64,AAAA';
+    }
+  });
+  clickAct(b.w, 'scan'); await tick();
+  clickAct(b.w, 'review');
+  assert.ok(b.$$('.app').length >= 5, 'butonul „Verifică” trebuie să deschidă lista de aplicații');
+  clickAct(b.w, 'tab', '[data-v="settings"]');
+  clickAct(b.w, 'export-img');
+  const m = b.$('#imgmodal');
+  assert.ok(m, 'dialogul cu imaginea lipsește');
+  assert.equal(m.getAttribute('role'), 'dialog'); assert.equal(m.getAttribute('aria-modal'), 'true');
+  assert.ok(m.querySelector('img').getAttribute('alt').length > 10, 'imaginea fără text alternativ');
+  assert.match(m.querySelector('#imgsave').getAttribute('download'), /^straja-report-\d{4}-\d{2}-\d{2}\.png$/);
+  assert.ok(drawn.length >= 8, 'imaginea ar trebui să conțină text: ' + drawn.length);
+  const demoApps = require('../www/data.js').demoScan().apps;
+  const all = drawn.join('\n');
+  for (const a of demoApps) { assert.ok(!all.includes(a.label), 'eticheta „' + a.label + '” apare în imagine'); assert.ok(!all.includes(a.pkg), 'pachetul ' + a.pkg + ' apare în imagine'); }
+  clickAct(b.w, 'close');
+  assert.equal(b.$('#imgmodal'), null);
+  assert.deepEqual(b.errors, []);
+});
+
+test('raport-imagine: fără canvas disponibil, aplicația nu cade (mesaj de eroare)', async () => {
+  const b = boot();
+  clickAct(b.w, 'scan'); await tick();
+  clickAct(b.w, 'tab', '[data-v="settings"]');
+  clickAct(b.w, 'export-img');
+  assert.equal(b.$('#imgmodal'), null);
+  assert.ok(b.$('#toast').textContent.length > 3);
+});

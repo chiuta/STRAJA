@@ -117,6 +117,7 @@
     'settings.secure': 'Védett képernyő',
     'settings.secure.d': 'Blokkolja a képernyőképeket, és megakadályozza, hogy asszisztensek és ügynökök olvassák a STRAJA képernyőjét (Android).',
     'settings.export': 'Jelentés másolása', 'settings.export.done': 'Jelentés másolva',
+    'home.review': 'Alkalmazások ellenőrzése és hozzáférés visszavonása', 'settings.exportimg': 'Jelentés mentése képként (alkalmazásnevek nélkül)', 'img.title': 'Adatvédelmi jelentés', 'img.note': 'Nincsenek alkalmazásnevek és személyes adatok.', 'img.hint': 'Mentse el a képet, vagy készítsen róla képernyőképet.', 'img.save': 'Kép mentése', 'img.close': 'Bezárás', 'img.alt': 'Az adatvédelmi jelentés képe: kockázat {risk} / 100',
     'settings.reset': 'A STRAJA összes adatának törlése', 'settings.reset.confirm': 'Törli a STRAJA összes helyi adatát?',
     'about.title': 'Névjegy és korlátok',
     'about.privacy': 'Internet nélkül: az appnak nincs INTERNET engedélye, nincsenek fiókok, elemzés vagy reklámok. Minden, amit lát, a telefonon marad.',

@@ -1,0 +1,14 @@
+A STRAJA megmutatja, mely alkalmazások olvashatják az értesítéseit, a képernyőjét, a fényképeit és az SMS-eit, figyelmeztet, ha újabb kap hozzáférést, és elvezet a pontos beállítási képernyőhöz a visszavonáshoz. Offline, fiók nélkül, INTERNET-engedély nélkül.
+
+A négy hozzáférési út: az értesítések (egy figyelő minden üzenetet lát a megjelenítés pillanatában), a kisegítő lehetőségek (egy szolgáltatás olvashatja a képernyőt és helyetted koppinthat), a digitális asszisztens és a fénykép/SMS engedélyek.
+
+• Hozzáférés-ellenőrzés kockázati pontszámmal alkalmazásonként és az egész telefonra
+• Háttérfigyelés, amely minden új hozzáférésről értesít egy alapállapothoz képest
+• Egy koppintás a rendszerbeállítások pontos oldalához; a STRAJA soha nem változtat semmit csendben
+• Ideiglenes hozzáférés emlékeztetővel 15 perc, 1 óra, 4 óra vagy egy nap után
+• Védelmi útmutató: 12 pontos lista, heti emlékeztető, üzenet az ismerőseinek
+• 8 nyelv, világos és sötét téma, az alkalmazás képernyőképei letiltva, mentés kikapcsolva
+
+Őszinte korlátok: a STRAJA nem tud megállítani egy ügynököt, mert az Android nem engedi, hogy egy alkalmazás visszavonja egy másik hozzáférését; megmutat, figyelmeztet, és a megfelelő képernyőre visz. Más alkalmazások képernyőképeit nem tudja letiltani. Az ismert MI-ügynökök listája tájékoztató jellegű.
+
+Ingyenes és nyílt forráskódú (MIT). Nincs elemzés, nincs reklám, nincsenek szerverek.

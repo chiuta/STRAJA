@@ -45,3 +45,19 @@ test('capturile de ecran pentru funcții există în fiecare limbă', () => {
   for (const l of LANGS) for (const i of ['audit', 'monitor', 'open', 'temp', 'guide', 'private'])
     assert.ok(fs.statSync(path.join(root, `docs/media/feat-${i}-${l}.webp`)).size > 4000, `${i}-${l}`);
 });
+
+test('fastlane (F-Droid/IzzyOnDroid): metadate în 8 limbi, în limitele magazinelor, fără capturi inventate', () => {
+  const fs2 = require('node:fs'), p2 = require('node:path');
+  const base = p2.join(__dirname, '../fastlane/metadata/android');
+  const locs = ['en-US', 'ro', 'fr-FR', 'it-IT', 'es-ES', 'pt-BR', 'de-DE', 'hu-HU'];
+  const gradle = fs2.readFileSync(p2.join(__dirname, '../android/app/build.gradle'), 'utf8');
+  const code = gradle.match(/versionCode (\d+)/)[1];
+  for (const l of locs) {
+    const r = (f) => fs2.readFileSync(p2.join(base, l, f), 'utf8').trim();
+    assert.ok(r('title.txt').length <= 30, l + ' title');
+    assert.ok(r('short_description.txt').length > 10 && r('short_description.txt').length <= 80, l + ' short');
+    assert.ok(r('full_description.txt').length > 200 && r('full_description.txt').length <= 4000, l + ' full');
+    assert.ok(Buffer.byteLength(r('changelogs/' + code + '.txt')) <= 500, l + ' changelog pentru versionCode ' + code);
+    assert.ok(!fs2.existsSync(p2.join(base, l, 'images')), l + ': nu adăugăm capturi nereale');
+  }
+});

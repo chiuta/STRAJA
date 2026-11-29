@@ -43,6 +43,14 @@ En noviembre de 2026 un artículo de prensa advertía de que los agentes de IA c
 
 _El archivo para iPhone no está firmado con un certificado de desarrollador de Apple; las herramientas de instalación lo firman con tu propio Apple ID._
 
+## iPhone: instalación en 3 pasos
+
+1. En un ordenador, instala AltStore (AltServer) o Sideloadly y conecta el iPhone con un cable. Descarga `STRAJA-ios-unsigned.ipa` de la última versión.
+2. Abre el IPA con AltStore o Sideloadly e inicia sesión con tu propio Apple ID; la herramienta firma la app con él. La firma con un Apple ID gratuito dura 7 días, después hay que volver a firmar la app.
+3. En el iPhone: Ajustes → General → VPN y gestión de dispositivos → confía en el perfil de tu Apple ID y activa el Modo desarrollador (Ajustes → Privacidad y seguridad) si iOS lo pide. Luego abre STRAJA.
+
+_No probado por nosotros en un iPhone real; los pasos siguen el comportamiento documentado de estas herramientas y las reglas de Apple para la firma gratuita. En iPhone solo existe el modo guía (sin auditoría de otras apps)._
+
 ## Límites honestos
 
 - STRAJA no puede detener a un agente. Android e iOS no permiten que una app retire el acceso de otra; muestra, avisa y te lleva a la pantalla correcta.
