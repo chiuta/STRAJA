@@ -49,7 +49,7 @@ T['en'] = dict(
  build='Needs Node 24 or newer and JDK 21. Run npm install, npm test, then npx cap sync. The GitHub Actions workflow builds the signed APK and the unsigned IPA and attaches them to every v* tag.',
  docs_h='Documentation', doc_l=['Changelog', 'Source code', 'Releases'],
  sup_h='Support the project', sup='STRAJA is free and trade-free. If it helps you, you can buy the author a coffee:',
- foot='MIT © Alexandru-Ionuț Chiuță (Alexio)',
+ foot='Apache-2.0 © Alexandru-Ionuț Chiuță (Alexio)',
  sec=dict(feat='Features', routes='The four access routes', start='Quick start', lim='Honest limits', build='Build', priv='Privacy', sup='Support the project', lic='Licence', docs='Documentation'),
 )
 
@@ -95,7 +95,7 @@ T['ro'] = dict(
  build='Necesită Node 24 sau mai nou și JDK 21. Rulează npm install, npm test, apoi npx cap sync. Fluxul GitHub Actions construiește APK-ul semnat și IPA-ul nesemnat și le atașează la fiecare etichetă v*.',
  docs_h='Documentație', doc_l=['Jurnal de modificări', 'Cod sursă', 'Versiuni'],
  sup_h='Susține proiectul', sup='STRAJA este gratuită și trade-free. Dacă îți este de folos, îi poți oferi autorului o cafea:',
- foot='MIT © Alexandru-Ionuț Chiuță (Alexio)',
+ foot='Apache-2.0 © Alexandru-Ionuț Chiuță (Alexio)',
  sec=dict(feat='Funcții', routes='Cele patru căi de acces', start='Pornire rapidă', lim='Limite oneste', build='Construire', priv='Confidențialitate', sup='Susține proiectul', lic='Licență', docs='Documentație'),
 )
 
@@ -141,7 +141,7 @@ T['fr'] = dict(
  build='Nécessite Node 24 ou plus récent et JDK 21. Lancez npm install, npm test, puis npx cap sync. Le workflow GitHub Actions construit l\'APK signé et l\'IPA non signé et les joint à chaque étiquette v*.',
  docs_h='Documentation', doc_l=['Journal des modifications', 'Code source', 'Versions'],
  sup_h='Soutenir le projet', sup='STRAJA est gratuite et trade-free. Si elle vous aide, vous pouvez offrir un café à l\'auteur :',
- foot='MIT © Alexandru-Ionuț Chiuță (Alexio)',
+ foot='Apache-2.0 © Alexandru-Ionuț Chiuță (Alexio)',
  sec=dict(feat='Fonctions', routes='Les quatre voies d\'accès', start='Démarrage rapide', lim='Limites honnêtes', build='Construction', priv='Confidentialité', sup='Soutenir le projet', lic='Licence', docs='Documentation'),
 )
 
@@ -187,7 +187,7 @@ T['it'] = dict(
  build='Richiede Node 24 o successivo e JDK 21. Esegui npm install, npm test e poi npx cap sync. Il workflow GitHub Actions costruisce l\'APK firmato e l\'IPA non firmato e li allega a ogni tag v*.',
  docs_h='Documentazione', doc_l=['Registro delle modifiche', 'Codice sorgente', 'Versioni'],
  sup_h='Sostieni il progetto', sup='STRAJA è gratuita e trade-free. Se ti è utile, puoi offrire un caffè all\'autore:',
- foot='MIT © Alexandru-Ionuț Chiuță (Alexio)',
+ foot='Apache-2.0 © Alexandru-Ionuț Chiuță (Alexio)',
  sec=dict(feat='Funzioni', routes='Le quattro vie di accesso', start='Avvio rapido', lim='Limiti onesti', build='Compilazione', priv='Privacy', sup='Sostieni il progetto', lic='Licenza', docs='Documentazione'),
 )
 
@@ -233,7 +233,7 @@ T['es'] = dict(
  build='Requiere Node 24 o posterior y JDK 21. Ejecuta npm install, npm test y luego npx cap sync. El flujo de GitHub Actions construye el APK firmado y el IPA sin firmar y los adjunta a cada etiqueta v*.',
  docs_h='Documentación', doc_l=['Registro de cambios', 'Código fuente', 'Versiones'],
  sup_h='Apoya el proyecto', sup='STRAJA es gratuita y trade-free. Si te sirve, puedes invitar un café al autor:',
- foot='MIT © Alexandru-Ionuț Chiuță (Alexio)',
+ foot='Apache-2.0 © Alexandru-Ionuț Chiuță (Alexio)',
  sec=dict(feat='Funciones', routes='Las cuatro vías de acceso', start='Inicio rápido', lim='Límites honestos', build='Compilación', priv='Privacidad', sup='Apoya el proyecto', lic='Licencia', docs='Documentación'),
 )
 
@@ -279,7 +279,7 @@ T['pt'] = dict(
  build='Requer Node 24 ou superior e JDK 21. Execute npm install, npm test e depois npx cap sync. O fluxo do GitHub Actions compila o APK assinado e o IPA não assinado e anexa-os a cada etiqueta v*.',
  docs_h='Documentação', doc_l=['Registo de alterações', 'Código-fonte', 'Versões'],
  sup_h='Apoie o projeto', sup='A STRAJA é gratuita e trade-free. Se lhe for útil, pode oferecer um café ao autor:',
- foot='MIT © Alexandru-Ionuț Chiuță (Alexio)',
+ foot='Apache-2.0 © Alexandru-Ionuț Chiuță (Alexio)',
  sec=dict(feat='Funcionalidades', routes='As quatro vias de acesso', start='Início rápido', lim='Limites honestos', build='Compilação', priv='Privacidade', sup='Apoie o projeto', lic='Licença', docs='Documentação'),
 )
 
@@ -325,7 +325,7 @@ T['de'] = dict(
  build='Benötigt Node 24 oder neuer und JDK 21. Führen Sie npm install, npm test und dann npx cap sync aus. Der GitHub-Actions-Workflow baut die signierte APK und die unsignierte IPA und hängt sie an jedes v*-Tag.',
  docs_h='Dokumentation', doc_l=['Änderungsprotokoll', 'Quellcode', 'Releases'],
  sup_h='Projekt unterstützen', sup='STRAJA ist kostenlos und trade-free. Wenn sie Ihnen hilft, können Sie dem Autor einen Kaffee spendieren:',
- foot='MIT © Alexandru-Ionuț Chiuță (Alexio)',
+ foot='Apache-2.0 © Alexandru-Ionuț Chiuță (Alexio)',
  sec=dict(feat='Funktionen', routes='Die vier Zugriffswege', start='Schnellstart', lim='Ehrliche Grenzen', build='Build', priv='Datenschutz', sup='Projekt unterstützen', lic='Lizenz', docs='Dokumentation'),
 )
 
@@ -371,6 +371,6 @@ T['hu'] = dict(
  build='Node 24 vagy újabb és JDK 21 szükséges. Futtassa az npm install, npm test, majd az npx cap sync parancsot. A GitHub Actions munkafolyamat felépíti az aláírt APK-t és az aláíratlan IPA-t, és minden v* címkéhez csatolja.',
  docs_h='Dokumentáció', doc_l=['Változásnapló', 'Forráskód', 'Kiadások'],
  sup_h='Támogassa a projektet', sup='A STRAJA ingyenes és trade-free. Ha hasznos, meghívhatja a szerzőt egy kávéra:',
- foot='MIT © Alexandru-Ionuț Chiuță (Alexio)',
+ foot='Apache-2.0 © Alexandru-Ionuț Chiuță (Alexio)',
  sec=dict(feat='Funkciók', routes='A négy hozzáférési út', start='Gyors indulás', lim='Őszinte korlátok', build='Építés', priv='Adatvédelem', sup='Támogassa a projektet', lic='Licenc', docs='Dokumentáció'),
 )

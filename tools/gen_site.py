@@ -31,7 +31,7 @@ def readme(l):
     o += ['- ' + x for x in t['lims']]
     o += ['', '## ' + s['build'], '', t['build'], '', '## ' + s['priv'], '', t['priv'], '',
           '## ' + s['docs'], '', '- [%s](CHANGELOG.md)' % t['doc_l'][0], '- [%s](%s)' % (t['doc_l'][1], REPO), '- [%s](%s/releases)' % (t['doc_l'][2], REPO), '- [Site](%s)' % SITE, '',
-          '## ' + s['sup'], '', '%s <%s>' % (t['sup'], COFFEE), '', '## ' + s['lic'], '', 'MIT © Alexandru‑Ionuț Chiuță (Alexio).', '']
+          '## ' + s['sup'], '', '%s <%s>' % (t['sup'], COFFEE), '', '## ' + s['lic'], '', 'Apache-2.0 © Alexandru‑Ionuț Chiuță (Alexio).', '']
     open(os.path.join(ROOT, fn), 'w', encoding='utf-8').write('\n'.join(o))
 
 def page():
