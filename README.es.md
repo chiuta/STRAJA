@@ -71,4 +71,4 @@ STRAJA es gratuita y trade-free. Si te sirve, puedes invitar un café al autor: 
 
 ## Licencia
 
-MIT © Alexandru‑Ionuț Chiuță (Alexio).
+Apache-2.0 © Alexandru‑Ionuț Chiuță (Alexio).

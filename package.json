@@ -3,7 +3,7 @@
   "version": "1.0.1",
   "private": true,
   "description": "STRAJA - scut împotriva agenților AI care citesc ecranul, notificările și fotografiile telefonului",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=24"
   },

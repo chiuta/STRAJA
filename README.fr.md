@@ -71,4 +71,4 @@ STRAJA est gratuite et trade-free. Si elle vous aide, vous pouvez offrir un caf�
 
 ## Licence
 
-MIT © Alexandru‑Ionuț Chiuță (Alexio).
+Apache-2.0 © Alexandru‑Ionuț Chiuță (Alexio).

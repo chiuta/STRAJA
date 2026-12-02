@@ -71,4 +71,4 @@ A STRAJA ingyenes és trade-free. Ha hasznos, meghívhatja a szerzőt egy kávé
 
 ## Licenc
 
-MIT © Alexandru‑Ionuț Chiuță (Alexio).
+Apache-2.0 © Alexandru‑Ionuț Chiuță (Alexio).
