@@ -11,8 +11,12 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import androidx.activity.result.ActivityResult;
+
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.List;
@@ -184,6 +188,74 @@ public class StrajaPlugin extends Plugin {
     public void acceptBaseline(PluginCall call) {
         Watcher.saveBaseline(getContext());
         call.resolve();
+    }
+
+    // ---- momeala: notificare-capcană ----
+
+    @PluginMethod
+    public void decoyStart(PluginCall call) {
+        boolean ok = Decoy.start(getContext(),
+                call.getString("title", "Verification"),
+                call.getString("text", "Your code is 493 201."),
+                call.getString("reply", "Reply"),
+                call.getString("read", "Mark as read"),
+                call.getString("channel", "Decoy test"));
+        if (!ok) {
+            call.reject("notifications_denied");
+            return;
+        }
+        decoyStatus(call);
+    }
+
+    @PluginMethod
+    public void decoyStop(PluginCall call) {
+        Decoy.stop(getContext());
+        decoyStatus(call);
+    }
+
+    @PluginMethod
+    public void decoyStatus(PluginCall call) {
+        android.content.SharedPreferences p = Watcher.prefs(getContext());
+        JSObject o = new JSObject();
+        o.put("active", p.getBoolean("decoyActive", false));
+        o.put("started", p.getLong("decoyStart", 0));
+        o.put("present", Decoy.present(getContext()));
+        JSArray arr = new JSArray();
+        try {
+            JSONArray src = new JSONArray(p.getString("decoyEvents", "[]"));
+            for (int i = 0; i < src.length(); i++) arr.put(src.getJSONObject(i));
+        } catch (Exception ignored) {
+            // jurnal ilizibil: îl tratăm ca gol
+        }
+        o.put("events", arr);
+        call.resolve(o);
+    }
+
+    // ---- oglinda: ecran nativ care numără interogările de accesibilitate ----
+
+    @PluginMethod
+    public void mirror(PluginCall call) {
+        Intent i = new Intent(getContext(), MirrorActivity.class);
+        Integer sec = call.getInt("seconds", 20);
+        i.putExtra("seconds", sec == null ? 20 : sec);
+        for (String k : new String[] {"title", "text", "count", "done"}) {
+            String v = call.getString(k);
+            if (v != null) i.putExtra(k, v);
+        }
+        startActivityForResult(call, i, "mirrorResult");
+    }
+
+    @ActivityCallback
+    private void mirrorResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        Intent d = result == null ? null : result.getData();
+        JSObject o = new JSObject();
+        o.put("reads", d == null ? 0 : d.getIntExtra("reads", 0));
+        o.put("actions", d == null ? 0 : d.getIntExtra("actions", 0));
+        o.put("touches", d == null ? 0 : d.getIntExtra("touches", 0));
+        o.put("ms", d == null ? 0 : d.getLongExtra("ms", 0));
+        o.put("completed", d != null);
+        call.resolve(o);
     }
 
     // ---- martorul de captură: Android anunță aplicația când propriul ecran e capturat (14+) sau înregistrat (15+) ----

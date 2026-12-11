@@ -124,3 +124,100 @@ test('interfață: acces nerevizuit de peste 90 de zile e semnalat; „Am revizu
   assert.match(b.text(), /Smart Helper/); assert.match(b.text(), /Profil de agent/);
   assert.deepEqual(b.errors, []);
 });
+
+// ---------------------------------------------------------------- 1.2: Momeala, Oglinda, Carantina
+function nativeMock(over = {}) {
+  const calls = [];
+  const demo = Data.demoScan();
+  const state = { decoy: { active: false, started: 0, events: [], present: false }, apps: demo.apps.slice() };
+  const Straja = Object.assign({
+    scan: async () => ({ apps: state.apps, assistantPkg: demo.assistantPkg, ts: Date.now() }),
+    checkNow: async () => ({ events: [] }), events: async () => ({ events: [] }),
+    watchStatus: async () => ({ watching: false }), getSecure: async () => ({ secure: true }), setTexts: async () => ({}),
+    info: async () => ({ sdk: 35 }), captureStatus: async () => ({ shot: true, rec: true, recording: false, shots: 0, last: 0 }),
+    addListener: async (n, f) => { calls.push(['listen', n]); state.listener = f; },
+    openSettings: async (a) => { calls.push(['open', a]); },
+    decoyStatus: async () => state.decoy,
+    decoyStart: async (a) => { calls.push(['decoyStart', a]); state.decoy = { active: true, started: Date.now(), events: [], present: true }; return state.decoy; },
+    decoyStop: async () => { calls.push(['decoyStop']); state.decoy = Object.assign({}, state.decoy, { active: false, present: false }); return state.decoy; },
+    mirror: async (a) => { calls.push(['mirror', a]); return { reads: 7, actions: 1, touches: 0, ms: 20000, completed: true }; }
+  }, over);
+  const LN = { checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }), schedule: async () => ({}), cancel: async () => ({}), addListener: async () => ({}) };
+  const plugins = { Straja, LocalNotifications: LN };
+  return { calls, state, cap: { getPlatform: () => 'android', isNativePlatform: () => true, registerPlugin: (n) => plugins[n] } };
+}
+
+test('momeala: verdictul depinde de starea ecranului', () => {
+  assert.deepEqual(Core.decoyVerdict([]), { level: 'none', events: [] });
+  const on = { t: 1, type: 'dismissed', interactive: true, locked: false }, off = { t: 2, type: 'reply', interactive: false, locked: true, text: 'DA' };
+  assert.equal(Core.decoyVerdict([on]).level, 'maybe');
+  const v = Core.decoyVerdict([on, off]);
+  assert.equal(v.level, 'program'); assert.deepEqual(v.events, [off]);
+  assert.match(Core.code6(), /^\d{3} \d{3}$/);
+});
+
+test('interfață Android: momeala pornește cu texte traduse și raportează un program care a răspuns cu ecranul stins', async () => {
+  const m = nativeMock();
+  const b = boot((w) => { w.Capacitor = m.cap; });
+  await tick(40);
+  b.click('[data-act="scan"]'); await tick(40);
+  b.click('[data-act="tab"][data-v="proof"]');
+  b.click('[data-act="decoy-start"]'); await tick(40);
+  const arg = m.calls.find((c) => c[0] === 'decoyStart')[1];
+  assert.match(arg.text, /Codul dvs\. este \d{3} \d{3}/); assert.equal(arg.reply, 'Răspunde');
+  assert.match(b.text(), /Momeala e pusă/);
+  m.state.decoy.events.push({ t: Date.now(), type: 'reply', interactive: false, locked: true, text: 'DA' });
+  b.click('[data-act="decoy-stop"]'); await tick(40);
+  assert.match(b.$('#decoy-result').textContent, /Un program a atins momeala cu ecranul stins: a primit răspunsul: „DA”/);
+  assert.match(b.text(), /Programe care pot face asta pe telefonul dvs\.: .*Meta AI/);
+  assert.deepEqual(b.errors, []);
+});
+
+test('interfață Android: momeala neatinsă spune limpede ce nu poate dovedi', async () => {
+  const m = nativeMock();
+  const b = boot((w) => { w.Capacitor = m.cap; });
+  await tick(40);
+  b.click('[data-act="tab"][data-v="proof"]');
+  b.click('[data-act="decoy-start"]'); await tick(40);
+  b.click('[data-act="decoy-stop"]'); await tick(40);
+  assert.match(b.$('#decoy-result').textContent, /Agenții care doar citesc nu lasă urme/);
+});
+
+test('interfață Android: oglinda afișează câte interogări au fost și cine putea citi', async () => {
+  const m = nativeMock();
+  const b = boot((w) => { w.Capacitor = m.cap; });
+  await tick(40);
+  b.click('[data-act="scan"]'); await tick(40);
+  b.click('[data-act="tab"][data-v="proof"]');
+  b.click('[data-act="mirror-start"]'); await tick(40);
+  assert.equal(m.calls.find((c) => c[0] === 'mirror')[1].seconds, 20);
+  assert.match(b.$('#mirror-result').textContent, /cerut de 7 ori în 20 s\. Un program a făcut și 1 acțiuni/);
+  assert.match(b.text(), /Servicii care pot citi ecranul chiar acum: .*Auto Clicker/);
+});
+
+test('interfață Android: carantina verifică prin rescanare că agentul a dispărut din profilul principal', async () => {
+  const m = nativeMock();
+  const b = boot((w) => { w.Capacitor = m.cap; });
+  await tick(40);
+  b.click('[data-act="scan"]'); await tick(40);
+  b.click('[data-act="tab"][data-v="proof"]');
+  const sel = b.$('#qsel');
+  sel.value = 'com.facebook.stella'; sel.dispatchEvent(new b.w.Event('change', { bubbles: true }));
+  assert.match(b.text(), /Instalați Meta AI în acel spațiu/);
+  assert.ok(b.$('[data-act="open"][data-target="privatespace"]'), 'Android 15: buton pentru Spațiu privat');
+  b.click('[data-act="quarantine-check"]'); await tick(60);
+  assert.match(b.$('#quarantine-result').textContent, /Meta AI este încă instalată/);
+  m.state.apps = m.state.apps.filter((a) => a.pkg !== 'com.facebook.stella');
+  b.click('[data-act="quarantine-check"]'); await tick(60);
+  assert.match(b.$('#quarantine-result').textContent, /Meta AI nu mai este în profilul principal/);
+  assert.deepEqual(b.errors, []);
+});
+
+test('browser (demo): testele native spun că au nevoie de aplicația Android, fără erori', async () => {
+  const b = boot();
+  await tick();
+  b.click('[data-act="tab"][data-v="proof"]');
+  b.click('[data-act="decoy-start"]'); b.click('[data-act="mirror-start"]'); await tick();
+  assert.match(b.$('#toast').textContent, /aplicația Android/);
+  assert.deepEqual(b.errors, []);
+});

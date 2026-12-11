@@ -2,6 +2,13 @@
 
 README files, the presentation page and the app are in 8 languages (en, ro, fr, it, es, pt, de, hu); this changelog is English only.
 
+## 1.2.0 — 2026-12-11
+
+* The decoy: a fake message notification; if it is dismissed, opened or answered while the screen is off, a program with notification access acted. Agents that only read cannot be seen this way, and the app says so.
+* The mirror: a native test screen that counts how many times an accessibility client asks for its content.
+* Agent quarantine: a guided move of an AI app into Private Space or a second user, with a rescan that confirms it left the main profile.
+* The emulator smoke test now exercises the decoy and the mirror.
+
 ## 1.1.0 — 2026-12-11
 
 * Keyboards are a fifth access path: enabled and active third-party keyboards are audited, scored and watched by the background monitor.

@@ -23,6 +23,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Oglinda: ecran de test care numără interogările serviciilor de accesibilitate -->
+        <activity
+            android:name=".MirrorActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <!-- Momeala: primește ce se întâmplă cu notificarea-capcană -->
+        <receiver android:name=".Decoy" android:exported="false" />
+
         <!-- Verificarea periodică a accesului acordat aplicațiilor -->
         <service
             android:name=".WatchJobService"

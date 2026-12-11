@@ -149,6 +149,22 @@
     return m ? { date: m[1], risk: +m[2], notif: +m[3], a11y: +m[4], reads: +m[5], ai: +m[6], ime: +m[7] } : null;
   }
 
+  /**
+   * Momeala: ce spun evenimentele notificării-capcană.
+   * 'program' = atinsă cu ecranul stins (nu putea fi omul); 'maybe' = atinsă cu ecranul aprins; 'none'.
+   */
+  function decoyVerdict(events) {
+    var list = (events || []).filter(function (e) { return e && e.type; });
+    if (!list.length) return { level: 'none', events: [] };
+    var off = list.filter(function (e) { return e.interactive === false; });
+    return off.length ? { level: 'program', events: off } : { level: 'maybe', events: list };
+  }
+
+  function code6() {
+    var n = String(100000 + Math.floor(Math.random() * 900000));
+    return n.slice(0, 3) + ' ' + n.slice(3);
+  }
+
   function eventKindKey(kind) { return String(kind).replace(':', '_'); }
 
   /** Raportul text (copiat în clipboard); `t` = funcția de traducere. */
@@ -173,7 +189,7 @@
   return {
     W: W, PERM_KEYS: PERM_KEYS, DECL_KEYS: DECL_KEYS, KIND_KEYS: KIND_KEYS, LEVELS: LEVELS,
     detectAi: detectAi, agentProfile: agentProfile, appRisk: appRisk, sensitive: sensitive, staleInfo: staleInfo,
-    reasonKey: reasonKey, shareSummary: shareSummary, parseShare: parseShare, STALE_FACTOR: STALE_FACTOR, levelOf: levelOf, deviceRisk: deviceRisk,
+    reasonKey: reasonKey, decoyVerdict: decoyVerdict, code6: code6, shareSummary: shareSummary, parseShare: parseShare, STALE_FACTOR: STALE_FACTOR, levelOf: levelOf, deviceRisk: deviceRisk,
     applicable: applicable, progress: progress, sortApps: sortApps,
     eventKindKey: eventKindKey, buildReport: buildReport
   };

@@ -3,7 +3,7 @@
   'use strict';
 
   var Core = window.StrajaCore, Data = window.StrajaData, I18n = window.StrajaI18n, QR = window.StrajaQR;
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var cap = window.Capacitor || null;
   var platform = cap && cap.getPlatform ? cap.getPlatform() : 'web';
   var isNative = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -23,9 +23,10 @@
 
   // ---------------------------------------------------------------- stare
   var KEY = 'straja.v1';
-  var DEFAULTS = { lang: null, theme: 'auto', done: {}, userAi: [], trusted: [], scan: null, weekly: false, temps: [], registry: [], watchMin: 30, reviewed: {}, firstSeen: {}, termDays: 90 };
+  var DEFAULTS = { lang: null, theme: 'auto', done: {}, userAi: [], trusted: [], scan: null, weekly: false, temps: [], registry: [], watchMin: 30, reviewed: {}, firstSeen: {}, termDays: 90, quarantine: null };
   var S = load();
-  var ui = { tab: 'home', filter: 'all', q: '', tempFor: null, events: [], watching: false, secure: true, busy: false, lastAuto: 0, capture: { shot: false, rec: false, recording: false, shots: 0, last: 0 } };
+  var ui = { tab: 'home', filter: 'all', q: '', tempFor: null, events: [], watching: false, secure: true, busy: false, lastAuto: 0, capture: { shot: false, rec: false, recording: false, shots: 0, last: 0 },
+    decoy: { active: false, started: 0, events: [], present: false }, decoyResult: null, mirror: null, sdk: 0, quarantineMsg: null };
 
   function load() {
     var s = {};
@@ -300,9 +301,59 @@
     return '<section class="card" id="share"><h2>' + esc(t('share.title')) + '</h2><p>' + esc(t('share.desc')) + '</p>' + body +
       '<p class="muted small">' + esc(t('share.note')) + '</p></section>';
   }
+  function namesOf(list) { return list.map(function (a) { return a.label; }).join(', ') || t('ch.none'); }
+  function decoyCard() {
+    var d = ui.decoy, body = '';
+    if (d.active) {
+      body = '<p class="banner" role="status">' + esc(t('decoy.active', { when: fmtTime(d.started) })) + '</p>' +
+        '<div class="acts">' + btn('decoy-stop', t('decoy.stop'), {}, 'btn primary') + '</div>';
+    } else {
+      body = '<div class="acts">' + btn('decoy-start', t('decoy.start'), {}, 'btn primary') + '</div>';
+    }
+    var r = ui.decoyResult, res = '';
+    if (r && !d.active) {
+      var what = r.events.map(function (e) { return t('decoy.e.' + e.type, { text: e.text || '' }) + ' (' + fmtTime(e.t) + ')'; }).join('; ');
+      res = '<p class="banner' + (r.level === 'program' ? ' alert' : '') + '" role="status" id="decoy-result">' +
+        esc(r.level === 'none' ? t('decoy.v.none') : t('decoy.v.' + r.level, { what: what })) + '</p>';
+      if (r.level !== 'none') res += '<p class="muted small">' + esc(t('decoy.who', { apps: namesOf(apps().filter(function (a) { return a.notif; })) })) + '</p>';
+    }
+    return '<section class="card" id="decoy"><h2>' + esc(t('decoy.title')) + '</h2><p>' + esc(t('decoy.desc')) + '</p>' + body + res + '</section>';
+  }
+  var MIRROR_SECONDS = 20;
+  function mirrorCard() {
+    var m = ui.mirror, res = '';
+    if (m) {
+      var s = Math.max(1, Math.round(m.ms / 1000));
+      res = '<p class="banner' + (m.reads ? ' alert' : '') + '" role="status" id="mirror-result">' +
+        esc(m.reads ? t('mirror.r.read', { n: m.reads, s: s }) : t('mirror.r.none', { s: s })) +
+        (m.actions ? ' ' + esc(t('mirror.r.acted', { n: m.actions })) : '') +
+        (m.reads && m.touches ? ' ' + esc(t('mirror.r.touch', { n: m.touches })) : '') + '</p>';
+      if (m.reads) res += '<p class="muted small">' + esc(t('mirror.who', { apps: namesOf(apps().filter(function (a) { return a.readsScreen; })) })) + '</p>';
+    }
+    return '<section class="card" id="mirror"><h2>' + esc(t('mirror.title')) + '</h2><p>' + esc(t('mirror.desc')) + '</p>' +
+      '<div class="acts">' + btn('mirror-start', t('mirror.start', { n: MIRROR_SECONDS }), {}, 'btn primary') + '</div>' + res +
+      '<p class="muted small">' + esc(t('mirror.note')) + '</p></section>';
+  }
+  function quarantineCard() {
+    var ai = apps().filter(function (a) { return a.ai && !a.system; }), q = S.quarantine, body;
+    var head = '<section class="card" id="quarantine"><h2>' + esc(t('quarantine.title')) + '</h2><p>' + esc(t('quarantine.desc')) + '</p>';
+    if (!q && !ai.length) return head + '<p class="muted">' + esc(t(S.scan ? 'quarantine.none' : 'share.needscan')) + '</p></section>';
+    var opts = ai.map(function (a) { return '<option value="' + esc(a.pkg) + '"' + (q && q.pkg === a.pkg ? ' selected' : '') + '>' + esc(a.label) + '</option>'; }).join('');
+    if (q && !ai.some(function (a) { return a.pkg === q.pkg; })) opts = '<option value="' + esc(q.pkg) + '" selected>' + esc(q.label) + '</option>' + opts;
+    var cur = q || { pkg: ai[0].pkg, label: ai[0].label };
+    body = '<label class="lbl" for="qsel">' + esc(t('quarantine.pick')) + '</label><select id="qsel" class="inp" data-chg="quarantine">' + opts + '</select>' +
+      '<ol class="plain steps"><li>' + esc(t('quarantine.s1')) + '</li><li>' + esc(t('quarantine.s2', { app: cur.label })) + '</li><li>' +
+      esc(t('quarantine.s3', { app: cur.label })) + '</li><li>' + esc(t('quarantine.s4')) + '</li></ol>' +
+      '<div class="acts">' + (ui.sdk >= 35 || !isAndroid ? btn('open', t('quarantine.open.private'), { target: 'privatespace' }) : '') +
+      btn('open', t('quarantine.open.users'), { target: 'users' }) +
+      btn('open', t('quarantine.open.app', { app: cur.label }), { target: 'app', pkg: cur.pkg }) +
+      btn('quarantine-check', t('quarantine.check'), { pkg: cur.pkg, label: cur.label }, 'btn small primary') + '</div>' +
+      (ui.quarantineMsg ? '<p class="banner" role="status" id="quarantine-result">' + esc(ui.quarantineMsg) + '</p>' : '');
+    return head + body + '<p class="muted small">' + esc(t('quarantine.note')) + '</p></section>';
+  }
   function viewProof() {
     return header() + '<section class="card soft"><h2>' + esc(t('proof.title')) + '</h2><p>' + esc(t('proof.intro')) + '</p></section>' +
-      captureCard() + shareCard();
+      decoyCard() + mirrorCard() + captureCard() + quarantineCard() + shareCard();
   }
 
   // ---- ghid
@@ -476,6 +527,36 @@
       var d = Core.deviceRisk(apps());
       toast((await copy(Core.shareSummary(d, S.scan && S.scan.ts))) ? t('others.copied') : t('err.settings'));
     },
+    'decoy-start': async function () {
+      if (!Straja) { toast(t('err.native')); return; }
+      if (!(await ensureNotif())) { toast(t('temp.denied')); return; }
+      ui.decoyResult = null;
+      ui.decoy = await Straja.decoyStart({ title: t('decoy.n.title'), text: t('decoy.n.text', { code: Core.code6() }),
+        reply: t('decoy.n.reply'), read: t('decoy.n.read'), channel: t('decoy.channel') });
+      render();
+    },
+    'decoy-stop': async function () {
+      if (!Straja) return;
+      var st = await Straja.decoyStatus();
+      ui.decoyResult = Core.decoyVerdict(st.events || []);
+      ui.decoy = await Straja.decoyStop();
+      render();
+    },
+    'mirror-start': async function () {
+      if (!Straja) { toast(t('err.native')); return; }
+      ui.mirror = await Straja.mirror({ seconds: MIRROR_SECONDS, title: t('mirror.screen.title'),
+        text: t('mirror.screen.text', { code: Core.code6() }), count: t('mirror.screen.count'), done: t('mirror.screen.done') });
+      render();
+      var el = $('mirror'); if (el && el.scrollIntoView) el.scrollIntoView();
+    },
+    'quarantine-check': async function (el) {
+      var pkg = el.dataset.pkg, label = el.dataset.label;
+      S.quarantine = { pkg: pkg, label: label }; save();
+      await doScan(true);
+      var still = S.scan.apps.some(function (a) { return a.pkg === pkg; });
+      ui.quarantineMsg = t(still ? 'quarantine.still' : 'quarantine.ok', { app: label });
+      render();
+    },
     trust: function (el) {
       var i = S.trusted.indexOf(el.dataset.pkg);
       if (i >= 0) S.trusted.splice(i, 1); else S.trusted.push(el.dataset.pkg);
@@ -521,6 +602,10 @@
     else if (k === 'interval') { S.watchMin = parseInt(el.value, 10); save(); if (ui.watching) setWatch(true); }
     else if (k === 'lang') { S.lang = el.value; save(); syncTexts(); if (S.weekly) setWeekly(true); render(); }
     else if (k === 'theme') { S.theme = el.value; save(); render(); }
+    else if (k === 'quarantine') {
+      var lab = el.options[el.selectedIndex] ? el.options[el.selectedIndex].textContent : el.value;
+      S.quarantine = { pkg: el.value, label: lab }; ui.quarantineMsg = null; save(); render();
+    }
     else if (k === 'term') { S.termDays = parseInt(el.value, 10); save(); render(); }
     else if (k === 'secure') {
       ui.secure = el.checked;
@@ -560,6 +645,10 @@
         var s = await Straja.getSecure(); ui.secure = !!s.secure;
         syncTexts();
       } catch (err) { /* plugin indisponibil: rămânem pe valorile implicite */ }
+      try {
+        ui.decoy = await Straja.decoyStatus();
+        var inf = await Straja.info(); ui.sdk = inf.sdk || 0;
+      } catch (err) { /* plugin vechi */ }
       try {
         var cs = await Straja.captureStatus();
         ui.capture = { shot: !!cs.shot, rec: !!cs.rec, recording: !!cs.recording, shots: cs.shots || 0, last: cs.last || 0 };
