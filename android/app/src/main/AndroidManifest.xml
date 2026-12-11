@@ -45,6 +45,18 @@
             </intent-filter>
         </service>
 
+        <!-- Acces temporar cu retragere automată (doar dacă utilizatorul folosește Shizuku) -->
+        <receiver android:name=".AutoRevoke" android:exported="false" />
+
+        <!-- Shizuku (opțional): primește legătura cu serviciul Shizuku, dacă utilizatorul îl are instalat și pornit -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
         <!-- Verificarea periodică a accesului acordat aplicațiilor -->
         <service
             android:name=".WatchJobService"

@@ -327,6 +327,86 @@ public class StrajaPlugin extends Plugin {
         listenerStatus(call);
     }
 
+    // ---- retragere directă prin Shizuku (experimental) ----
+
+    @PluginMethod
+    public void shizukuStatus(PluginCall call) {
+        JSObject o = new JSObject();
+        boolean running = Shiz.running();
+        o.put("installed", Shiz.installed(getContext()));
+        o.put("running", running);
+        o.put("granted", running && Shiz.granted());
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void shizukuRequest(PluginCall call) {
+        if (!Shiz.running()) {
+            call.reject("shizuku_not_running");
+            return;
+        }
+        if (!Shiz.granted() && !Shiz.request(4711)) {
+            call.reject("shizuku_request_failed");
+            return;
+        }
+        shizukuStatus(call);
+    }
+
+    @PluginMethod
+    public void revoke(final PluginCall call) {
+        final String pkg = call.getString("pkg", "");
+        final java.util.List<String> kinds = new java.util.ArrayList<>();
+        try {
+            JSArray arr = call.getArray("kinds");
+            if (arr != null) for (Object k : arr.toList()) kinds.add(String.valueOf(k));
+        } catch (Exception ignored) {
+            // listă invalidă: tratată ca goală
+        }
+        if (pkg == null || pkg.isEmpty() || kinds.isEmpty()) {
+            call.reject("missing_arguments");
+            return;
+        }
+        if (!Shiz.granted()) {
+            call.reject("shizuku_not_granted");
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                java.util.List<String> failed = Shiz.revoke(getContext(), pkg, kinds);
+                JSObject o = new JSObject();
+                o.put("ok", failed.isEmpty());
+                JSArray f = new JSArray();
+                for (String x : failed) f.put(x);
+                o.put("failed", f);
+                call.resolve(o);
+            }
+        }).start();
+    }
+
+    @PluginMethod
+    public void autoRevoke(PluginCall call) {
+        Integer id = call.getInt("id");
+        Double at = call.getDouble("at");
+        String pkg = call.getString("pkg", "");
+        if (id == null || pkg == null || pkg.isEmpty()) {
+            call.reject("missing_arguments");
+            return;
+        }
+        if (Boolean.TRUE.equals(call.getBoolean("cancel", false))) {
+            AutoRevoke.cancel(getContext(), id);
+        } else {
+            if (at == null) {
+                call.reject("missing_arguments");
+                return;
+            }
+            AutoRevoke.schedule(getContext(), id, at.longValue(), pkg, call.getString("label", pkg),
+                    call.getString("title", "STRAJA"), call.getString("ok", "Access withdrawn from {app}."),
+                    call.getString("fail", "Could not withdraw the access of {app}."), call.getString("channel", "STRAJA"));
+        }
+        call.resolve();
+    }
+
     // ---- martorul de captură: Android anunță aplicația când propriul ecran e capturat (14+) sau înregistrat (15+) ----
 
     private Object shotCallback;

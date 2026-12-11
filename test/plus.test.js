@@ -305,3 +305,86 @@ test('interfață Android: jurnalul de expunere numără, arată câte programe 
   assert.match(b.$('#journal-today').textContent, /Nimic numărat azi/);
   assert.deepEqual(b.errors, []);
 });
+
+// ---------------------------------------------------------------- 2.0: retragere directă (Shizuku), audit prin capturi (iPhone)
+test('interfață Android: fără Shizuku nu apare niciun buton de retragere directă; setările explică starea', async () => {
+  const m = nativeMock({ shizukuStatus: async () => ({ installed: false, running: false, granted: false }) });
+  const b = boot((w) => { w.Capacitor = m.cap; });
+  await tick(40);
+  b.click('[data-act="scan"]'); await tick(40);
+  b.click('[data-act="tab"][data-v="apps"]');
+  assert.equal(b.$$('[data-act="kill"]').length, 0);
+  b.click('[data-act="tab"][data-v="settings"]');
+  assert.match(b.$('#shizuku-state').textContent, /Shizuku nu este instalată/);
+  assert.ok(!b.$('[data-act="shizuku-request"]'));
+});
+
+test('interfață Android: cu Shizuku aprobat, „Retrage acum” cere confirmare, retrage și rescanează', async () => {
+  let granted = false;
+  const m = nativeMock({
+    shizukuStatus: async () => ({ installed: true, running: true, granted }),
+    shizukuRequest: async () => { granted = true; return { installed: true, running: true, granted: true }; },
+    revoke: async (a) => { m.calls.push(['revoke', JSON.parse(JSON.stringify(a))]); m.state.apps = m.state.apps.map((x) => x.pkg === a.pkg ? { ...x, notif: false, a11y: false, readsScreen: false, perms: [] } : x); return { ok: true, failed: [] }; },
+    autoRevoke: async (a) => { m.calls.push(['autoRevoke', JSON.parse(JSON.stringify(a))]); }
+  });
+  const b = boot((w) => { w.Capacitor = m.cap; });
+  await tick(40);
+  b.click('[data-act="scan"]'); await tick(40);
+  b.click('[data-act="tab"][data-v="settings"]');
+  assert.match(b.$('#shizuku-state').textContent, /STRAJA nu are încă permisiunea/);
+  b.click('[data-act="shizuku-request"]'); await tick(40);
+  assert.match(b.$('#shizuku-state').textContent, /Gata: STRAJA poate retrage accesul direct/);
+  b.click('[data-act="tab"][data-v="apps"]');
+  assert.ok(!b.$('[data-act="kill"][data-pkg="com.android.talkback"]'), 'aplicațiile de sistem nu primesc buton de retragere');
+  b.click('[data-act="kill"][data-pkg="org.example.autoclicker"]'); await tick(80);
+  assert.deepEqual(m.calls.find((c) => c[0] === 'revoke')[1], { pkg: 'org.example.autoclicker', kinds: ['notif', 'a11y', 'perms'] });
+  assert.match(b.$('#toast').textContent, /Acces retras pentru Auto Clicker/);
+  assert.ok(!b.$('[data-act="kill"][data-pkg="org.example.autoclicker"]'), 'după rescanare nu mai are ce retrage');
+  // acces temporar: cu Shizuku, se programează retragerea automată, nu doar un memento
+  b.click('[data-act="temp-open"][data-pkg="com.facebook.stella"]');
+  b.click('[data-act="temp-set"][data-min="60"]'); await tick(40);
+  const ar = m.calls.find((c) => c[0] === 'autoRevoke')[1];
+  assert.equal(ar.pkg, 'com.facebook.stella'); assert.ok(ar.at > Date.now() + 59 * 60000); assert.match(ar.ok, /\{app\}/);
+  assert.match(b.$('#toast').textContent, /retras automat/);
+  assert.deepEqual(b.errors, []);
+});
+
+test('interfață Android: o retragere eșuată e spusă ca atare', async () => {
+  const m = nativeMock({ shizukuStatus: async () => ({ installed: true, running: true, granted: true }), revoke: async () => ({ ok: false, failed: ['notif: Unknown command'] }) });
+  const b = boot((w) => { w.Capacitor = m.cap; });
+  await tick(40);
+  b.click('[data-act="scan"]'); await tick(40);
+  b.click('[data-act="tab"][data-v="apps"]');
+  b.click('[data-act="kill"][data-pkg="com.facebook.stella"]'); await tick(80);
+  assert.match(b.$('#toast').textContent, /Nu s-a putut retrage tot: notif: Unknown command/);
+});
+
+test('audit prin capturi: din liniile recunoscute rămân doar posibile nume de aplicații, agenții AI primii', () => {
+  const pages = [['9:41', 'Privacy & Security', 'Photos', 'ChatGPT', 'Full Access', 'WhatsApp', 'Limited Access', 'Apps that have requested access to your photos will appear here.', '87%'],
+    ['Configurări', 'Microfon', 'chatgpt', 'Gemini', 'Signal', 'Niciodată', 'Copilot']];
+  const c = Core.ocrCandidates(pages, Data.KNOWN_AI);
+  assert.deepEqual(c.map((x) => x.name), ['ChatGPT', 'Gemini', 'Copilot', 'WhatsApp', 'Signal']);
+  assert.deepEqual(c.map((x) => x.ai), [true, true, true, false, false]);
+  assert.deepEqual(Core.ocrCandidates([], Data.KNOWN_AI), []);
+});
+
+test('interfață iPhone: capturile completează registrul după confirmarea utilizatorului', async () => {
+  const picks = [];
+  const plugins = {
+    StrajaOcr: { pick: async () => { picks.push(1); return { pages: [['Poze', 'ChatGPT', 'Acces complet', 'WhatsApp', 'Claude']] }; } },
+    LocalNotifications: { checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }), schedule: async () => ({}), cancel: async () => ({}), addListener: async () => ({}) }
+  };
+  const b = boot((w) => { w.Capacitor = { getPlatform: () => 'ios', isNativePlatform: () => true, registerPlugin: (n) => plugins[n] }; });
+  await tick(40);
+  b.click('[data-act="tab"][data-v="apps"]');
+  assert.match(b.$('#ocr').textContent, /Audit din capturi/);
+  b.click('[data-act="ocr-pick"]'); await tick(40);
+  const boxes = b.$$('#ocr-list input');
+  assert.deepEqual(boxes.map((x) => x.checked), [true, true, false], 'agenții AI sunt bifați, restul rămân la alegerea utilizatorului');
+  boxes[2].checked = true; boxes[2].dispatchEvent(new b.w.Event('change', { bubbles: true }));
+  b.click('[data-act="ocr-add"]');
+  assert.deepEqual(Array.from(b.w.__STRAJA__.state().registry, (r) => r.name), ['ChatGPT', 'Claude', 'WhatsApp']);
+  b.click('[data-act="ocr-pick"]'); await tick(40); b.click('[data-act="ocr-add"]');
+  assert.equal(b.w.__STRAJA__.state().registry.length, 3, 'fără dubluri la a doua importare');
+  assert.deepEqual(b.errors, []);
+});

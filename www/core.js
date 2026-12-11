@@ -181,6 +181,43 @@
 
   function probeWord() { return 'STRAJA-' + (1000 + Math.floor(Math.random() * 9000)); }
 
+  // Texte din paginile de Setări iOS care nu sunt nume de aplicații (în cele 8 limbi ale aplicației).
+  var OCR_NOISE = ['settings', 'privacy', 'privacy & security', 'photos', 'microphone', 'camera', 'siri', 'siri & search',
+    'apple intelligence & siri', 'contacts', 'calendars', 'reminders', 'none', 'never', 'always', 'full access', 'limited access',
+    'add photos only', 'selected photos', 'private access', 'while using', 'while using the app', 'ask next time or when i share',
+    'on', 'off', 'edit', 'done', 'back', 'search', 'apps', 'allow access', 'allow',
+    'configurări', 'intimitate și securitate', 'poze', 'microfon', 'cameră', 'contacte', 'niciunul', 'niciodată', 'întotdeauna',
+    'acces complet', 'acces limitat', 'doar adăugare poze', 'înapoi', 'caută', 'aplicații', 'activat', 'dezactivat',
+    'réglages', 'confidentialité et sécurité', 'micro', 'appareil photo', 'aucun', 'jamais', 'toujours', 'accès complet', 'accès limité', 'retour', 'rechercher',
+    'impostazioni', 'privacy e sicurezza', 'foto', 'microfono', 'fotocamera', 'nessuno', 'mai', 'sempre', 'accesso completo', 'accesso limitato', 'indietro', 'cerca',
+    'ajustes', 'privacidad y seguridad', 'fotos', 'micrófono', 'cámara', 'ninguno', 'nunca', 'siempre', 'acceso total', 'acceso limitado', 'atrás', 'buscar',
+    'definições', 'privacidade e segurança', 'fotografias', 'microfone', 'câmara', 'nenhum', 'acesso total', 'acesso limitado', 'voltar', 'pesquisar',
+    'einstellungen', 'datenschutz & sicherheit', 'mikrofon', 'kamera', 'keine', 'nie', 'immer', 'voller zugriff', 'eingeschränkter zugriff', 'zurück', 'suchen',
+    'beállítások', 'adatvédelem és biztonság', 'fotók', 'nincs', 'soha', 'mindig', 'teljes hozzáférés', 'korlátozott hozzáférés', 'vissza', 'keresés'];
+
+  /**
+   * Audit prin capturi (iPhone): din liniile recunoscute în capturi rămân doar cele care pot fi nume de aplicații.
+   * Întoarce [{name, ai}] fără dubluri, cu agenții AI cunoscuți primii. Utilizatorul confirmă lista.
+   */
+  function ocrCandidates(pages, known) {
+    var seen = {}, out = [], names = [];
+    Object.keys(known || {}).forEach(function (k) { names.push(String(known[k]).toLowerCase()); });
+    (pages || []).forEach(function (lines) {
+      (lines || []).forEach(function (raw) {
+        var line = String(raw || '').replace(/\s+/g, ' ').trim();
+        var low = line.toLowerCase();
+        if (line.length < 2 || line.length > 32) return;
+        if (/^\d{1,2}[:.]\d{2}/.test(line) || /^[\d\s%.,:+-]+$/.test(line) || /[.!?…:]$/.test(line)) return;
+        if (line.split(' ').length > 4) return;
+        if (OCR_NOISE.indexOf(low) >= 0 || seen[low]) return;
+        seen[low] = true;
+        var ai = names.indexOf(low) >= 0 || names.some(function (n) { return low.indexOf(n) >= 0; }) || PROBABLE_LABEL.test(line);
+        out.push({ name: line, ai: ai });
+      });
+    });
+    return out.sort(function (a, b) { return (b.ai ? 1 : 0) - (a.ai ? 1 : 0); });
+  }
+
   function code6() {
     var n = String(100000 + Math.floor(Math.random() * 900000));
     return n.slice(0, 3) + ' ' + n.slice(3);
@@ -210,7 +247,7 @@
   return {
     W: W, PERM_KEYS: PERM_KEYS, DECL_KEYS: DECL_KEYS, KIND_KEYS: KIND_KEYS, LEVELS: LEVELS,
     detectAi: detectAi, agentProfile: agentProfile, appRisk: appRisk, sensitive: sensitive, staleInfo: staleInfo,
-    reasonKey: reasonKey, decoyVerdict: decoyVerdict, probeVerdict: probeVerdict, journalDay: journalDay, probeWord: probeWord, code6: code6, shareSummary: shareSummary, parseShare: parseShare, STALE_FACTOR: STALE_FACTOR, levelOf: levelOf, deviceRisk: deviceRisk,
+    reasonKey: reasonKey, decoyVerdict: decoyVerdict, probeVerdict: probeVerdict, journalDay: journalDay, probeWord: probeWord, ocrCandidates: ocrCandidates, code6: code6, shareSummary: shareSummary, parseShare: parseShare, STALE_FACTOR: STALE_FACTOR, levelOf: levelOf, deviceRisk: deviceRisk,
     applicable: applicable, progress: progress, sortApps: sortApps,
     eventKindKey: eventKindKey, buildReport: buildReport
   };

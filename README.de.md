@@ -6,7 +6,7 @@
 
 > **Ein Schutzschild gegen KI-Agenten, die Ihr Handy mitlesen**
 
-_Version: 1.3.0 · 2026-11-26_
+_Version: 2.0.0 · 2026-12-11_
 
 STRAJA zeigt, welche Apps Ihre Benachrichtigungen, Ihren Bildschirm, Ihre Fotos und SMS lesen können, warnt Sie, wenn eine neue Zugriff erhält, und führt Sie zur genauen Einstellungsseite, um ihn zu entziehen. Offline, ohne Konten, ohne Internet-Berechtigung.
 
@@ -33,6 +33,15 @@ Im November 2026 warnte ein Presseartikel, dass KI-Agenten mit den passenden Ber
 - **Befristeter Zugriff** — Geben Sie Zugriff für eine Aufgabe und erhalten Sie nach 15 Minuten, 1 Stunde, 4 Stunden oder einem Tag eine Erinnerung zum Entziehen.
 - **Schutz-Leitfaden** — Eine Checkliste mit 12 Punkten aus dem Artikel, wöchentliche Erinnerung, Signal-Bildschirmschutz und eine Nachricht für Ihre Kontakte.
 - **Privat von Grund auf** — Keine INTERNET-Berechtigung, kein Backup, Screenshots der App selbst blockiert, 8 Sprachen, helles und dunkles Design.
+
+### Neu in 2.0: Belege statt nur Inventar
+
+- **Ein breiteres Audit** — Fremde Tastaturen sind ein fünfter Zugriffsweg. Apps, die sich wie Agenten verhalten, werden auch bei unbekanntem Namen markiert, und seit 90 Tagen ungeprüfter Zugriff gilt als abgelaufen.
+- **Der Köder** — Eine falsche Nachrichtenmeldung. Wird sie bei ausgeschaltetem Bildschirm entfernt, geöffnet oder beantwortet, hat ein Programm gehandelt. Agenten, die nur lesen, hinterlassen keine Spur, und die App sagt das auch.
+- **Der Spiegel und der Aufnahmezeuge** — Ein Testbildschirm zählt, wie oft ein Programm seinen Inhalt abfragt; eine Anzeige bemerkt, wenn der App-Bildschirm aufgenommen oder aufgezeichnet wird (Android 14/15+).
+- **Abschirmungsprobe und Expositionsprotokoll** — Nachdem Sie Nachrichteninhalte in Benachrichtigungen verborgen haben, zeigt ein Testwort, ob es wirklich wirkt. Ein optionales Protokoll zählt, wie viele Benachrichtigungen andere Programme lesen konnten. Nur Zahlen, nie Text.
+- **Agenten-Quarantäne und gegenseitige Wache** — Geführter Umzug einer KI-App in den Privaten Bereich, per erneutem Scan überprüft. Ein offline erzeugter QR-Code fasst die Exposition Ihres Telefons für Ihr Gegenüber zusammen.
+- **Direkter Entzug und Audit aus Screenshots** — Mit Shizuku (optional, experimentell) entzieht STRAJA Zugriffe selbst, und temporärer Zugriff endet automatisch. Auf dem iPhone wird das Register aus Screenshots der Datenschutzeinstellungen gefüllt, die auf dem Gerät gelesen werden.
 
 ## Schnellstart
 

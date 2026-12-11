@@ -6,7 +6,7 @@
 
 > **Pajzs a telefonját olvasó mesterségesintelligencia-ügynökök ellen**
 
-_Version: 1.3.0 · 2026-11-26_
+_Version: 2.0.0 · 2026-12-11_
 
 A STRAJA megmutatja, mely appok olvashatják az értesítéseit, a képernyőjét, a fotóit és az SMS-eit, figyelmeztet, ha egy újabb hozzáférést kap, és elvisz a beállítások pontos képernyőjére, ahol visszavonhatja. Offline, fiókok nélkül, internetengedély nélkül.
 
@@ -33,6 +33,15 @@ A STRAJA megmutatja, mely appok olvashatják az értesítéseit, a képernyőjé
 - **Ideiglenes hozzáférés** — Adjon hozzáférést egy feladatra, és 15 perc, 1 óra, 4 óra vagy egy nap múlva emlékeztetőt kap a visszavonásra.
 - **Védelmi útmutató** — 12 pontos ellenőrzőlista a cikkből, heti emlékeztető, a Signal képernyővédelme és egy üzenet az ismerőseinek.
 - **Tervezésből privát** — Nincs INTERNET-engedély, nincs biztonsági mentés, az app saját képernyőképei tiltottak, 8 nyelv, világos és sötét téma.
+
+### Újdonság a 2.0-ban: bizonyíték, nem csak leltár
+
+- **Szélesebb audit** — A külső billentyűzetek az ötödik hozzáférési út. Az ügynökként viselkedő alkalmazásokat akkor is megjelöljük, ha a nevük ismeretlen, a 90 napja nem ellenőrzött hozzáférést pedig lejártnak jelöljük.
+- **A csali** — Hamis üzenetértesítés. Ha kikapcsolt képernyőnél elvetik, megnyitják vagy megválaszolják, egy program cselekedett. A csak olvasó ügynökök nem hagynak nyomot, és ezt az alkalmazás ki is mondja.
+- **A tükör és a rögzítési tanú** — Egy próbaképernyő megszámolja, hányszor kéri le egy program a tartalmát; egy jelző észreveszi, ha az alkalmazás képernyőjét rögzítik (Android 14/15+).
+- **Árnyékolási próba és kitettségi napló** — Miután elrejtette az üzenetek tartalmát az értesítésekben, egy tesztszó megmutatja, valóban működik-e. Egy választható napló megszámolja, hány értesítést olvashattak el más programok. Csak számok, szöveg soha.
+- **Ügynökkarantén és kölcsönös őrség** — Egy MI-alkalmazás irányított áthelyezése a Privát területre, újbóli vizsgálattal ellenőrizve. Egy offline készített QR-kód összefoglalja a telefon kitettségét a beszélgetőpartnere számára.
+- **Közvetlen visszavonás és audit képernyőképekből** — A Shizukuval (választható, kísérleti) a STRAJA maga vonja vissza a hozzáférést, és az ideiglenes hozzáférés automatikusan véget ér. iPhone-on a nyilvántartás az adatvédelmi beállítások képernyőképeiből töltődik ki, az eszközön beolvasva.
 
 ## Gyors indulás
 

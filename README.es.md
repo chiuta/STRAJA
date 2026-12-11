@@ -6,7 +6,7 @@
 
 > **Un escudo contra los agentes de IA que leen tu teléfono**
 
-_Version: 1.3.0 · 2026-11-26_
+_Version: 2.0.0 · 2026-12-11_
 
 STRAJA te muestra qué apps pueden leer tus notificaciones, tu pantalla, tus fotos y tus SMS, te avisa cuando una nueva obtiene acceso y te lleva a la pantalla exacta de ajustes para retirarlo. Sin conexión, sin cuentas, sin permiso de Internet.
 
@@ -33,6 +33,15 @@ En noviembre de 2026 un artículo de prensa advertía de que los agentes de IA c
 - **Acceso temporal** — Concede acceso para una tarea y recibe un recordatorio para retirarlo a los 15 minutos, 1 hora, 4 horas o un día.
 - **Guía de protección** — Una lista de 12 puntos del artículo, recordatorio semanal, seguridad de pantalla de Signal y un mensaje para tus contactos.
 - **Privada por diseño** — Sin permiso INTERNET, sin copia de seguridad, capturas de la propia app bloqueadas, 8 idiomas, temas claro y oscuro.
+
+### Novedades de la 2.0: pruebas, no solo inventario
+
+- **Una auditoría más amplia** — Los teclados de terceros son una quinta vía de acceso. Las apps que se comportan como agentes se señalan aunque su nombre sea desconocido, y el acceso sin revisar durante 90 días se marca como caducado.
+- **El señuelo** — Una notificación falsa de mensaje. Si se descarta, se abre o recibe respuesta con la pantalla apagada, actuó un programa. Los agentes que solo leen no dejan rastro, y la app lo dice.
+- **El espejo y el testigo de captura** — Una pantalla de prueba cuenta cuántas veces un programa pide su contenido; un indicador detecta cuándo la pantalla de la app es capturada o grabada (Android 14/15+).
+- **Prueba del blindaje y registro de exposición** — Tras ocultar el contenido de los mensajes en las notificaciones, una palabra de prueba muestra si de verdad funcionó. Un registro opcional cuenta cuántas notificaciones podían leer otros programas. Solo números, nunca texto.
+- **Cuarentena del agente y guardia mutua** — Traslado guiado de una app de IA al Espacio privado, verificado con un nuevo análisis. Un código QR generado sin conexión resume la exposición del teléfono para la persona con la que va a hablar.
+- **Retirada directa y auditoría desde capturas** — Con Shizuku (opcional, experimental) STRAJA retira ella misma el acceso y el acceso temporal termina automáticamente. En iPhone, el registro se rellena a partir de capturas de los ajustes de privacidad, leídas en el dispositivo.
 
 ## Inicio rápido
 

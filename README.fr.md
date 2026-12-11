@@ -6,7 +6,7 @@
 
 > **Un bouclier contre les agents IA qui lisent votre téléphone**
 
-_Version: 1.3.0 · 2026-11-26_
+_Version: 2.0.0 · 2026-12-11_
 
 STRAJA montre quelles applications peuvent lire vos notifications, votre écran, vos photos et vos SMS, vous prévient quand une nouvelle obtient un accès et vous amène à l'écran exact des réglages pour le retirer. Hors ligne, sans compte, sans permission Internet.
 
@@ -33,6 +33,15 @@ En novembre 2026, un article de presse alertait : des agents IA dotés des bonne
 - **Accès temporaire** — Accordez un accès pour une tâche et recevez un rappel pour le retirer après 15 minutes, 1 heure, 4 heures ou un jour.
 - **Guide de protection** — Une liste de 12 points tirée de l'article, un rappel hebdomadaire, la sécurité d'écran de Signal et un message à envoyer à vos contacts.
 - **Privée par conception** — Pas de permission INTERNET, pas de sauvegarde, captures d'écran de l'application bloquées, 8 langues, thèmes clair et sombre.
+
+### Nouveau dans la 2.0 : des preuves, pas seulement un inventaire
+
+- **Un audit plus large** — Les claviers tiers sont une cinquième voie d'accès. Les applis qui se comportent comme des agents sont signalées même si leur nom est inconnu, et un accès non revu depuis 90 jours est marqué comme expiré.
+- **Le leurre** — Une fausse notification de message. Si elle est fermée, ouverte ou reçoit une réponse écran éteint, un programme a agi. Les agents qui se contentent de lire ne laissent pas de trace, et l'appli le dit.
+- **Le miroir et le témoin de capture** — Un écran de test compte combien de fois un programme demande son contenu ; un indicateur remarque quand l'écran de l'appli est capturé ou enregistré (Android 14/15+).
+- **Test du blindage et journal d'exposition** — Après avoir masqué le contenu des messages dans les notifications, un mot test montre si cela marche vraiment. Un journal facultatif compte les notifications que d'autres programmes pouvaient lire. Des nombres seulement, jamais de texte.
+- **Quarantaine de l'agent et garde mutuelle** — Déplacement guidé d'une appli IA dans l'Espace privé, vérifié par une nouvelle analyse. Un code QR généré hors ligne résume l'exposition du téléphone pour votre interlocuteur.
+- **Retrait direct et audit par captures** — Avec Shizuku (facultatif, expérimental), STRAJA retire elle-même l'accès et l'accès temporaire prend fin automatiquement. Sur iPhone, le registre se remplit à partir de captures des réglages de confidentialité, lues sur l'appareil.
 
 ## Démarrage rapide
 

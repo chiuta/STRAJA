@@ -2,7 +2,14 @@
 
 README files, the presentation page and the app are in 8 languages (en, ro, fr, it, es, pt, de, hu); this changelog is English only.
 
-## 1.3.0 — 2026-12-11
+## 2.0.0 — 2026-12-11
+
+* Direct withdrawal (optional, experimental): with the separate Shizuku app running and approved, STRAJA withdraws notification, accessibility and photo/SMS access itself, and temporary access is withdrawn automatically when it expires. Without Shizuku nothing changes. Verified by compilation and unit tests only, not on a device with Shizuku.
+* iPhone: audit from screenshots. Pick screenshots of the privacy settings pages; app names are read on the device (Vision) and offered for the register. Verified by compilation and unit tests only.
+* README and presentation page describe the new features in 8 languages.
+* CI shows compile errors as annotations.
+
+## 1.3.0 — 2026-12-11 (published together with 2.0.0)
 
 * Shielding check: after hiding message content in an app's notification settings, a test word is sent to you and STRAJA reports whether it appeared in the notification (exposed) or not (shielded).
 * Exposure log: counts, per day and per app, how many notifications other programs could read and how many carried visible text. Only numbers are stored.

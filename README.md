@@ -6,7 +6,7 @@
 
 > **A shield against AI agents that read your phone**
 
-_Version: 1.3.0 · 2026-11-26_
+_Version: 2.0.0 · 2026-12-11_
 
 STRAJA shows which apps can read your notifications, your screen, your photos and your SMS, warns you when a new one gets access, and walks you to the exact settings screen to revoke it. Offline, no accounts, no internet permission.
 
@@ -33,6 +33,15 @@ In November 2026 a news article warned that AI agents with the right permissions
 - **Temporary access** — Grant access for one task and get a reminder to take it back after 15 minutes, 1 hour, 4 hours or a day.
 - **Protection guide** — A 12-item checklist from the article, a weekly review reminder, Signal screen security, and a message to send to your contacts.
 - **Private by design** — No INTERNET permission, no backup, screenshots of the app itself blocked, 8 languages, light and dark themes.
+
+### New in 2.0: proof, not just inventory
+
+- **A wider audit** — Third-party keyboards are a fifth access path. Apps that behave like agents are flagged even when their name is unknown, and access you have not reviewed for 90 days is marked as expired.
+- **The decoy** — A fake message notification. If it is dismissed, opened or answered while the screen is off, a program acted. Agents that only read leave no trace, and the app says so.
+- **The mirror and the capture witness** — A test screen counts how many times a program asks for its content; an indicator notices when the app screen is captured or recorded (Android 14/15+).
+- **Shielding check and exposure log** — After hiding message content in notifications, a test word shows whether it really worked. An optional log counts how many notifications other programs could read. Numbers only, never text.
+- **Agent quarantine and mutual guard** — A guided move of an AI app into Private Space, verified by a rescan. An offline QR code summarises your phone's exposure for the person you are about to talk to.
+- **Direct withdrawal and screenshot audit** — With Shizuku (optional, experimental) STRAJA withdraws access itself and temporary access ends automatically. On iPhone, the register is filled from screenshots of the privacy settings, read on the device.
 
 ## Quick start
 

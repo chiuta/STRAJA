@@ -6,7 +6,7 @@
 
 > **Un scut împotriva agenților AI care citesc telefonul tău**
 
-_Version: 1.3.0 · 2026-11-26_
+_Version: 2.0.0 · 2026-12-11_
 
 STRAJA îți arată ce aplicații pot citi notificările, ecranul, pozele și SMS-urile, te avertizează când una primește acces nou și te duce la ecranul exact din setări unde îl poți retrage. Offline, fără conturi, fără permisiunea INTERNET.
 
@@ -33,6 +33,15 @@ STRAJA îți arată ce aplicații pot citi notificările, ecranul, pozele și SM
 - **Acces temporar** — Dai acces pentru o sarcină și primești un memento să-l retragi după 15 minute, 1 oră, 4 ore sau o zi.
 - **Ghid de protecție** — O listă de 12 puncte din articol, memento săptămânal, protecția ecranului în Signal și un mesaj pentru contactele tale.
 - **Privată prin construcție** — Fără permisiunea INTERNET, fără backup, capturile de ecran ale aplicației sunt blocate, 8 limbi, teme deschisă și închisă.
+
+### Nou în 2.0: dovezi, nu doar inventar
+
+- **Audit mai larg** — Tastaturile terțe sunt a cincea cale de acces. Aplicațiile care se comportă ca agenți sunt semnalate chiar dacă numele lor e necunoscut, iar accesul nerevizuit de 90 de zile e marcat ca expirat.
+- **Momeala** — O notificare falsă, ca un mesaj. Dacă e închisă, deschisă sau primește răspuns cu ecranul stins, a acționat un program. Agenții care doar citesc nu lasă urme, iar aplicația o spune.
+- **Oglinda și martorul de captură** — Un ecran de test numără de câte ori un program îi cere conținutul; un indicator observă când ecranul aplicației e capturat sau înregistrat (Android 14/15+).
+- **Proba blindării și jurnalul de expunere** — După ce ascundeți conținutul mesajelor din notificări, un cuvânt de test arată dacă a funcționat. Un jurnal opțional numără câte notificări puteau citi alte programe. Doar numere, niciodată text.
+- **Carantina agentului și straja reciprocă** — Mutarea ghidată a unei aplicații AI în Spațiul privat, verificată prin rescanare. Un cod QR generat offline rezumă expunerea telefonului pentru persoana cu care urmează să vorbiți.
+- **Retragere directă și audit din capturi** — Cu Shizuku (opțional, experimental) STRAJA retrage singură accesul, iar accesul temporar se încheie automat. Pe iPhone, registrul se completează din capturi ale setărilor de confidențialitate, citite pe dispozitiv.
 
 ## Pornire rapidă
 

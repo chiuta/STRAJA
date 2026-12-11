@@ -42,3 +42,74 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return config
     }
 }
+
+// MARK: - STRAJA: audit prin capturi (recunoaștere de text pe dispozitiv)
+
+import PhotosUI
+import Vision
+
+/// Controlerul principal: înregistrează plugin-ul propriu înainte de încărcarea paginii.
+class MainViewController: CAPBridgeViewController {
+    override open func capacitorDidLoad() {
+        bridge?.registerPluginInstance(StrajaOcrPlugin())
+    }
+}
+
+/// Citește textul din capturile de ecran alese de utilizator (paginile de confidențialitate din Setări).
+/// Imaginile sunt prelucrate local cu Vision și nu sunt păstrate; aplicația nu are nevoie de acces la galerie.
+@objc(StrajaOcrPlugin)
+public class StrajaOcrPlugin: CAPPlugin, CAPBridgedPlugin, PHPickerViewControllerDelegate {
+    public let identifier = "StrajaOcrPlugin"
+    public let jsName = "StrajaOcr"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise)
+    ]
+    private var pending: CAPPluginCall?
+
+    @objc func pick(_ call: CAPPluginCall) {
+        pending = call
+        DispatchQueue.main.async {
+            var config = PHPickerConfiguration()
+            config.filter = .images
+            config.selectionLimit = 8
+            let picker = PHPickerViewController(configuration: config)
+            picker.delegate = self
+            self.bridge?.viewController?.present(picker, animated: true)
+        }
+    }
+
+    public func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        picker.dismiss(animated: true)
+        guard let call = pending else { return }
+        pending = nil
+        if results.isEmpty {
+            call.resolve(["pages": [[String]]()])
+            return
+        }
+        let group = DispatchGroup()
+        let lock = NSLock()
+        var pages = [[String]](repeating: [], count: results.count)
+        for (index, result) in results.enumerated() {
+            group.enter()
+            result.itemProvider.loadObject(ofClass: UIImage.self) { object, _ in
+                defer { group.leave() }
+                guard let image = object as? UIImage, let cgImage = image.cgImage else { return }
+                let request = VNRecognizeTextRequest()
+                request.recognitionLevel = .accurate
+                request.usesLanguageCorrection = false
+                if #available(iOS 16.0, *) {
+                    request.automaticallyDetectsLanguage = true
+                }
+                let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+                try? handler.perform([request])
+                let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+                lock.lock()
+                pages[index] = lines
+                lock.unlock()
+            }
+        }
+        group.notify(queue: .main) {
+            call.resolve(["pages": pages])
+        }
+    }
+}

@@ -12,7 +12,7 @@ const bridgeFile = path.join(__dirname, '../node_modules/@capacitor/android/capa
 const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
 
 const METHODS = {
-  Straja: ['scan', 'watchStatus', 'events', 'getSecure', 'setTexts', 'checkNow', 'watch', 'setSecure', 'acceptBaseline', 'clearEvents', 'openSettings', 'info', 'captureStatus', 'listenerStatus', 'probeStart', 'probeStop', 'journalSet', 'decoyStatus', 'decoyStart', 'decoyStop', 'mirror', 'addListener', 'removeListener'],
+  Straja: ['scan', 'watchStatus', 'events', 'getSecure', 'setTexts', 'checkNow', 'watch', 'setSecure', 'acceptBaseline', 'clearEvents', 'openSettings', 'info', 'captureStatus', 'shizukuStatus', 'shizukuRequest', 'revoke', 'autoRevoke', 'listenerStatus', 'probeStart', 'probeStop', 'journalSet', 'decoyStatus', 'decoyStart', 'decoyStop', 'mirror', 'addListener', 'removeListener'],
   LocalNotifications: ['checkPermissions', 'requestPermissions', 'schedule', 'cancel', 'addListener', 'removeListener', 'removeAllListeners']
 };
 
@@ -27,7 +27,7 @@ function bootAndroid({ lang = 'de' } = {}) {
   w.addEventListener('error', (e) => errors.push(e.message));
   w.addEventListener('unhandledrejection', (e) => errors.push('rejection: ' + e.reason));
   const R = {
-    Straja: { watchStatus: { watching: false, hasBaseline: false }, events: { events: [] }, getSecure: { secure: true }, setTexts: {}, captureStatus: { shot: true, rec: true, recording: false, shots: 2, last: 1 }, addListener: {}, decoyStatus: { active: false, started: 0, events: [], present: false }, info: { sdk: 35 }, listenerStatus: { enabled: false, journalOn: false, journalScope: '', today: '2026-12-11', journal: {}, probe: {} }, scan: { apps: [], assistantPkg: null, ts: 1 } },
+    Straja: { watchStatus: { watching: false, hasBaseline: false }, events: { events: [] }, getSecure: { secure: true }, setTexts: {}, captureStatus: { shot: true, rec: true, recording: false, shots: 2, last: 1 }, addListener: {}, decoyStatus: { active: false, started: 0, events: [], present: false }, info: { sdk: 35 }, shizukuStatus: { installed: false, running: false, granted: false }, listenerStatus: { enabled: false, journalOn: false, journalScope: '', today: '2026-12-11', journal: {}, probe: {} }, scan: { apps: [], assistantPkg: null, ts: 1 } },
     LocalNotifications: { checkPermissions: { display: 'granted' }, requestPermissions: { display: 'granted' }, schedule: {}, cancel: {}, addListener: {}, removeAllListeners: {} }
   };
   // exact ce injectează Capacitor în <head> înainte de scripturile paginii

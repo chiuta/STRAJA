@@ -3,6 +3,7 @@
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from site_data import LANGS, NAMES, T, VERSION, DATE
+from site_data3 import MORE, MORE_H
 from site_data2 import T2
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,6 +26,8 @@ def readme(l):
     o += ['%d. **%s** — %s' % (i + 1, a, b) for i, (a, b) in enumerate(t['routes'])]
     o += ['', '## ' + s['feat'], '']
     o += ['- **%s** — %s' % (a, b) for a, b in t['feats']]
+    o += ['', '### ' + MORE_H[l], '']
+    o += ['- **%s** — %s' % (a, b) for a, b in MORE[l]]
     o += ['', '## ' + s['start'], '']
     o += ['%d. %s' % (i + 1, x) for i, x in enumerate(t['steps'])]
     o += ['', '_%s_' % t['ios_note'], '', '## ' + s['lim'], '']
@@ -35,7 +38,7 @@ def readme(l):
     open(os.path.join(ROOT, fn), 'w', encoding='utf-8').write('\n'.join(o))
 
 def page():
-    data = {l: dict(T[l], **T2[l], name=NAMES[l]) for l in LANGS}
+    data = {l: dict(T[l], **T2[l], name=NAMES[l], more=MORE[l], more_h=MORE_H[l]) for l in LANGS}
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     html = PAGE.replace('%%DATA%%', js).replace('%%APK%%', APK).replace('%%IPA%%', IPA).replace('%%REPO%%', REPO).replace('%%COFFEE%%', COFFEE).replace('%%VERSION%%', VERSION).replace('%%DATE%%', DATE)
     open(os.path.join(ROOT, 'docs', 'index.html'), 'w', encoding='utf-8').write(html)

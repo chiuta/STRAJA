@@ -50,7 +50,8 @@ def wait_for(pattern, seconds=60, what=''):
             print('OK  ' + (what or pattern))
             return last
         time.sleep(2)
-    fail('nu a apărut %r (%s). Pe ecran: %s' % (pattern, what, last[:900]))
+    listeners = [l.strip() for l in adb('shell', 'dumpsys', 'notification').splitlines() if 'ExposureListener' in l][:3]
+    fail('nu a apărut %r (%s). Ascultător: %s. Pe ecran: %s' % (pattern, what, listeners, last[-1500:] if len(last) > 2400 else last))
 
 
 def screen():
@@ -124,6 +125,13 @@ def main():
     print('Test de fum reușit.')
 
 
+def shizuku_and_settings():
+    """2.0: fără Shizuku instalat, setările spun asta și nu apare niciun buton de retragere directă."""
+    tap(r'^Settings$', nav=True)
+    wait_for(r'Shizuku is not installed', 20, 'starea Shizuku e citită fără erori')
+    alive()
+
+
 def extra():
     """Dovezi: momeala (notificare-capcană) și oglinda (interogări de accesibilitate)."""
     # --- momeala: o punem, stingem ecranul și simulăm exact ce trimite sistemul când un ascultător o închide
@@ -156,6 +164,7 @@ def extra():
     alive()
 
     listener()
+    shizuku_and_settings()
 
 
 def listener():
@@ -176,14 +185,14 @@ def listener():
     code = m.group(0)
     tap(r'^See the result$')
     wait_for(r'(No notification arrived from Any app yet|Shielded: \d+ notifications)', 20, 'fără notificări, proba nu inventează un rezultat')
-    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t1', 'New message')
+    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t1', "'New message'")
     time.sleep(3)
     tap(r'^See the result$')
     wait_for(r'Shielded: \d+ notifications arrived', 20, 'notificare fără cuvânt = blindat')
     tap(r'^Start the check')
     seen = wait_for(r'Check running until', 20, 'a doua probă')
     code = re.search(r'STRAJA-\d{4}', seen).group(0)
-    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t2', 'hello ' + code + ' bye')
+    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t2', "'hello " + code + " bye'")
     time.sleep(3)
     tap(r'^See the result$')
     wait_for(r'Exposed: the test word appeared in a notification', 20, 'cuvântul în notificare = expus (ascultătorul real îl vede)')
@@ -192,7 +201,7 @@ def listener():
     tap(r'^Keep the log$')
     time.sleep(2)
     adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
-    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t3', 'counted or not')
+    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t3', "'counted or not'")
     time.sleep(3)
     adb('shell', 'am', 'start', '-W', '-n', PKG + '/.MainActivity')
     time.sleep(3)

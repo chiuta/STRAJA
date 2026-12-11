@@ -3,7 +3,7 @@
   'use strict';
 
   var Core = window.StrajaCore, Data = window.StrajaData, I18n = window.StrajaI18n, QR = window.StrajaQR;
-  var VERSION = '1.3.0';
+  var VERSION = '2.0.0';
   var cap = window.Capacitor || null;
   var platform = cap && cap.getPlatform ? cap.getPlatform() : 'web';
   var isNative = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -27,7 +27,7 @@
   var S = load();
   var ui = { tab: 'home', filter: 'all', q: '', tempFor: null, events: [], watching: false, secure: true, busy: false, lastAuto: 0, capture: { shot: false, rec: false, recording: false, shots: 0, last: 0 },
     decoy: { active: false, started: 0, events: [], present: false }, decoyResult: null, mirror: null, sdk: 0, quarantineMsg: null,
-    listener: null, probePkg: '', probeCode: Core.probeWord(), probeShown: false };
+    listener: null, shizuku: { installed: false, running: false, granted: false }, ocr: null, probePkg: '', probeCode: Core.probeWord(), probeShown: false };
 
   function load() {
     var s = {};
@@ -190,6 +190,7 @@
     if (a.ime) acts += btn('open', t('act.revoke.ime'), { target: 'keyboard', pkg: a.pkg });
     acts += btn('open', t('act.app'), { target: 'app', pkg: a.pkg });
     if (Core.sensitive(a)) acts += btn('review', t('act.review'), { pkg: a.pkg });
+    if (ui.shizuku.granted && !a.system && (a.notif || a.a11y || mediaOf(a))) acts += btn('kill', t('act.kill'), { pkg: a.pkg, label: a.label }, 'btn small danger');
     acts += btn('temp-open', t('act.temp'), { pkg: a.pkg });
     acts += btn('mark-ai', a.ai === 'user' ? t('act.unmarkai') : t('act.markai'), { pkg: a.pkg });
     acts += btn('trust', a.trusted ? t('act.untrust') : t('act.trust'), { pkg: a.pkg });
@@ -243,7 +244,18 @@
       return '<li class="app"><div class="app-h"><strong>' + esc(r.name) + '</strong></div><div class="acts">' +
         btn('temp-open', t('act.temp'), { pkg: 'ios:' + r.id }) + btn('reg-del', t('act.remove'), { i: i }) + '</div>' + picker + '</li>';
     }).join('');
-    return header() + '<section class="card"><h2>' + esc(t('ios.reg.title')) + '</h2><p>' + esc(t('ios.reg.desc')) + '</p>' +
+    var ocrBody = '';
+    if (ui.ocr) {
+      ocrBody = ui.ocr.items.length
+        ? '<p>' + esc(t('ocr.found')) + '</p><ul class="checks" id="ocr-list">' + ui.ocr.items.map(function (it, i) {
+            return '<li class="chk"><label><input type="checkbox" data-chg="ocr-item" data-i="' + i + '"' + (it.on ? ' checked' : '') + '><span>' + esc(it.name) +
+              (it.ai ? ' <span class="chip ai">' + esc(t('badge.ai.probable')) + '</span>' : '') + '</span></label></li>'; }).join('') + '</ul>' +
+          '<div class="acts">' + btn('ocr-add', t('ocr.add'), {}, 'btn primary') + '</div>'
+        : '<p class="banner" id="ocr-none">' + esc(t('ocr.none')) + '</p>';
+    }
+    var ocrCard = '<section class="card" id="ocr"><h2>' + esc(t('ocr.title')) + '</h2><p>' + esc(t('ocr.desc')) + '</p>' +
+      '<div class="acts">' + btn('ocr-pick', t('ocr.pick'), {}, 'btn primary') + '</div>' + ocrBody + '<p class="muted small">' + esc(t('ocr.note')) + '</p></section>';
+    return header() + ocrCard + '<section class="card"><h2>' + esc(t('ios.reg.title')) + '</h2><p>' + esc(t('ios.reg.desc')) + '</p>' +
       '<form id="regform" class="row"><label class="sr" for="regname">' + esc(t('ios.reg.ph')) + '</label><input id="regname" class="inp" placeholder="' + esc(t('ios.reg.ph')) + '" autocomplete="off">' +
       '<button class="btn primary" type="submit">' + esc(t('act.add')) + '</button></form></section>' +
       (items ? '<ul class="apps">' + items + '</ul>' : '<p class="muted">' + esc(t('ios.reg.empty')) + '</p>') + tempsBlock();
@@ -453,8 +465,17 @@
       '</select><p class="muted small">' + esc(t('settings.term.d')) + '</p>' +
       (isAndroid ? '<label class="switch"><input type="checkbox" data-chg="secure"' + (ui.secure ? ' checked' : '') + '><span>' + esc(t('settings.secure')) + '</span></label><p class="muted small">' + esc(t('settings.secure.d')) + '</p>' : '') +
       '<div class="acts">' + (S.scan ? btn('export', t('settings.export'), {}) : '') + btn('reset', t('settings.reset'), {}, 'btn small danger') + '</div></section>' +
+      (isAndroid ? shizukuCard() : '') +
       '<section class="card"><h2>' + esc(t('about.title')) + '</h2><p>' + esc(t('about.privacy')) + '</p><h3>' + esc(t('about.limits.title')) + '</h3><ul class="plain">' + limits + '</ul>' +
       '<p class="muted small">' + esc(t('about.src')) + '</p><p class="muted small">' + esc(t('about.version', { v: VERSION })) + '</p></section>';
+  }
+
+  function shizukuCard() {
+    var z = ui.shizuku, k = !z.installed ? 'missing' : !z.running ? 'stopped' : z.granted ? 'ready' : 'ask';
+    return '<section class="card" id="shizuku"><h2>' + esc(t('shizuku.title')) + '</h2><p>' + esc(t('shizuku.desc')) + '</p>' +
+      '<p class="banner" role="status" id="shizuku-state">' + esc(t('shizuku.s.' + k)) + '</p>' +
+      (k === 'ask' ? '<div class="acts">' + btn('shizuku-request', t('shizuku.request'), {}, 'btn primary') + '</div>' : '') +
+      '<p class="muted small">' + esc(t('shizuku.note')) + '</p></section>';
   }
 
   function render() {
@@ -537,6 +558,17 @@
     if (!(await ensureNotif())) { toast(t('temp.denied')); render(); return; }
     var id = 2000 + Math.floor(Math.random() * 1000000);
     var at = new Date(Date.now() + min * 60000);
+    // cu Shizuku aprobat, accesul chiar este retras la termen; altfel rămâne doar memento-ul
+    if (Straja && ui.shizuku.granted && pkg.indexOf('ios:') !== 0) {
+      try {
+        await Straja.autoRevoke({ id: id, at: at.getTime(), pkg: pkg, label: label, title: t('temp.notif.title'),
+          ok: t('temp.auto.ok'), fail: t('temp.auto.fail'), channel: t('monitor.notif.channel') });
+        S.temps.push({ id: id, pkg: pkg, label: label, at: at.getTime(), auto: true });
+        save();
+        toast(t('temp.set', { app: label, when: fmtMin(min) }) + ' ' + t('temp.auto'));
+        render(); return;
+      } catch (e) { /* programarea nativă a eșuat: continuăm cu memento-ul */ }
+    }
     try {
       await LN.schedule({ notifications: [{ id: id, title: t('temp.notif.title'), body: t('temp.notif.body', { app: label }), schedule: { at: at, allowWhileIdle: true }, extra: { pkg: pkg } }] });
       S.temps.push({ id: id, pkg: pkg, label: label, at: at.getTime() });
@@ -577,6 +609,8 @@
     'temp-cancel': async function (el) {
       var id = parseInt(el.dataset.id, 10);
       try { if (LN) await LN.cancel({ notifications: [{ id: id }] }); } catch (e) { /* deja executat */ }
+      var tmp = S.temps.filter(function (x) { return x.id === id; })[0];
+      try { if (Straja && tmp && tmp.auto) await Straja.autoRevoke({ id: id, pkg: tmp.pkg, cancel: true }); } catch (e) { /* idem */ }
       S.temps = S.temps.filter(function (x) { return x.id !== id; }); save(); render();
     },
     'mark-ai': function (el) {
@@ -589,6 +623,35 @@
     'share-copy': async function () {
       var d = Core.deviceRisk(apps());
       toast((await copy(Core.shareSummary(d, S.scan && S.scan.ts))) ? t('others.copied') : t('err.settings'));
+    },
+    'shizuku-request': async function () {
+      if (!Straja) return;
+      try { ui.shizuku = await Straja.shizukuRequest(); } catch (e) { toast(t('err.settings')); }
+      render();
+    },
+    kill: async function (el) {
+      var pkg = el.dataset.pkg, label = el.dataset.label;
+      if (!Straja || !window.confirm(t('kill.confirm', { app: label }))) return;
+      var r;
+      try { r = await Straja.revoke({ pkg: pkg, kinds: ['notif', 'a11y', 'perms'] }); }
+      catch (e) { r = { ok: false, failed: [String(e && e.message || e)] }; }
+      await doScan(true);
+      toast(r.ok ? t('kill.ok', { app: label }) : t('kill.fail', { err: (r.failed || []).join('; ').slice(0, 160) }));
+    },
+    'ocr-pick': async function () {
+      var P = isIos ? plugin('StrajaOcr') : null;
+      if (!P) { toast(t('err.settings')); return; }
+      var res = await P.pick();
+      ui.ocr = { items: Core.ocrCandidates(res.pages || [], Data.KNOWN_AI).map(function (c) { return { name: c.name, ai: c.ai, on: c.ai }; }) };
+      render();
+    },
+    'ocr-add': function () {
+      var have = S.registry.map(function (r) { return r.name.toLowerCase(); });
+      ui.ocr.items.forEach(function (it, i) {
+        if (!it.on || have.indexOf(it.name.toLowerCase()) >= 0) return;
+        S.registry.push({ id: Date.now().toString(36) + i, name: it.name.slice(0, 60) });
+      });
+      ui.ocr = null; save(); render();
     },
     'probe-start': async function () {
       if (!Straja) { toast(t('err.native')); return; }
@@ -683,6 +746,7 @@
     else if (k === 'lang') { S.lang = el.value; save(); syncTexts(); if (S.weekly) setWeekly(true); render(); }
     else if (k === 'theme') { S.theme = el.value; save(); render(); }
     else if (k === 'probe-pkg') { ui.probePkg = el.value; }
+    else if (k === 'ocr-item') { if (ui.ocr && ui.ocr.items[el.dataset.i]) ui.ocr.items[el.dataset.i].on = el.checked; }
     else if (k === 'journal' || k === 'journal-scope') {
       if (!Straja) return;
       var on = k === 'journal' ? el.checked : !!(ui.listener && ui.listener.journalOn);
@@ -716,7 +780,7 @@
   // La revenirea din Setări (după ce utilizatorul a retras un acces), rescanăm discret.
   function onResume() {
     if (document.hidden || !Straja) return;
-    refreshListener().then(function () { if (ui.tab === 'proof') render(); });
+    refreshListener().then(function () { if (ui.tab === 'proof' || ui.tab === 'settings') render(); });
     if (!S.scan) return;
     var now = Date.now();
     if (now - ui.lastAuto < 3000) return;
@@ -725,10 +789,11 @@
   }
   function journalScope() { return S.journalAll ? '*' : Object.keys(Data.MESSAGING).join(','); }
   async function refreshListener() {
-    if (!Straja || !Straja.listenerStatus) return;
+    if (!Straja) return;
     try {
       ui.listener = await Straja.listenerStatus();
     } catch (e) { /* plugin vechi */ }
+    try { var z = await Straja.shizukuStatus(); if (z) ui.shizuku = z; } catch (e) { /* idem */ }
   }
   document.addEventListener('visibilitychange', onResume);
 
