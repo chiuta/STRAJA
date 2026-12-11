@@ -167,6 +167,15 @@ def extra():
     shizuku_and_settings()
 
 
+def post(tag, text):
+    """Publică o notificare ca shell și arată ce a răspuns sistemul (diagnostic pentru CI)."""
+    out = adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', tag, "'" + text + "'")
+    time.sleep(2)
+    dump_n = adb('shell', 'dumpsys', 'notification', '--noredact')
+    print('post %s -> %r ; în sistem: %s' % (tag, out.strip()[:200], tag in dump_n))
+    return tag in dump_n
+
+
 def listener():
     """Proba blindării și jurnalul: STRAJA primește (doar în test) acces la notificări, iar shell-ul publică notificări reale."""
     cmp = PKG + '/' + PKG + '.ExposureListener'
@@ -185,15 +194,15 @@ def listener():
     code = m.group(0)
     tap(r'^See the result$')
     wait_for(r'(No notification arrived from Any app yet|Shielded: \d+ notifications)', 20, 'fără notificări, proba nu inventează un rezultat')
-    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t1', "'New message'")
-    time.sleep(3)
+    post('straja_t1', 'New message')
+    time.sleep(2)
     tap(r'^See the result$')
     wait_for(r'Shielded: \d+ notifications arrived', 20, 'notificare fără cuvânt = blindat')
     tap(r'^Start the check')
     seen = wait_for(r'Check running until', 20, 'a doua probă')
     code = re.search(r'STRAJA-\d{4}', seen).group(0)
-    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t2', "'hello " + code + " bye'")
-    time.sleep(3)
+    post('straja_t2', 'hello ' + code + ' bye')
+    time.sleep(2)
     tap(r'^See the result$')
     wait_for(r'Exposed: the test word appeared in a notification', 20, 'cuvântul în notificare = expus (ascultătorul real îl vede)')
     alive()
@@ -201,8 +210,8 @@ def listener():
     tap(r'^Keep the log$')
     time.sleep(2)
     adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
-    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t3', "'counted or not'")
-    time.sleep(3)
+    post('straja_t3', 'counted or not')
+    time.sleep(2)
     adb('shell', 'am', 'start', '-W', '-n', PKG + '/.MainActivity')
     time.sleep(3)
     wait_for(r'Nothing counted today', 20, 'jurnalul implicit ignoră aplicațiile care nu sunt de mesagerie')
