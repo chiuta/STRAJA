@@ -35,6 +35,18 @@
     { id: 'others',   platform: 'both' }
   ];
 
+  // Aplicații de mesagerie și e-mail: ținta implicită a probei de blindare și a jurnalului de expunere.
+  var MESSAGING = {
+    'org.thoughtcrime.securesms': 'Signal', 'com.whatsapp': 'WhatsApp', 'org.telegram.messenger': 'Telegram',
+    'com.facebook.orca': 'Messenger', 'com.google.android.apps.messaging': 'Google Messages',
+    'com.samsung.android.messaging': 'Samsung Messages', 'ch.threema.app': 'Threema', 'com.viber.voip': 'Viber',
+    'im.vector.app': 'Element', 'com.wire': 'Wire', 'org.briarproject.briar.android': 'Briar',
+    'com.discord': 'Discord', 'com.instagram.android': 'Instagram', 'com.google.android.gm': 'Gmail',
+    'ch.protonmail.android': 'Proton Mail', 'com.microsoft.office.outlook': 'Outlook', 'com.microsoft.teams': 'Teams',
+    'com.Slack': 'Slack'
+  };
+  var PROBE_MINUTES = 5;
+
   var TERM_DAYS = [30, 90, 180];
   var TEMP_MINUTES = [15, 60, 240, 1440];
   var WATCH_MINUTES = [15, 30, 60, 360];
@@ -57,5 +69,5 @@
     };
   }
 
-  return { KNOWN_AI: KNOWN_AI, CHECKLIST: CHECKLIST, TERM_DAYS: TERM_DAYS, TEMP_MINUTES: TEMP_MINUTES, WATCH_MINUTES: WATCH_MINUTES, demoScan: demoScan };
+  return { KNOWN_AI: KNOWN_AI, CHECKLIST: CHECKLIST, MESSAGING: MESSAGING, PROBE_MINUTES: PROBE_MINUTES, TERM_DAYS: TERM_DAYS, TEMP_MINUTES: TEMP_MINUTES, WATCH_MINUTES: WATCH_MINUTES, demoScan: demoScan };
 });

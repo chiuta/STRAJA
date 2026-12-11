@@ -3,7 +3,7 @@
   'use strict';
 
   var Core = window.StrajaCore, Data = window.StrajaData, I18n = window.StrajaI18n, QR = window.StrajaQR;
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var cap = window.Capacitor || null;
   var platform = cap && cap.getPlatform ? cap.getPlatform() : 'web';
   var isNative = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -23,10 +23,11 @@
 
   // ---------------------------------------------------------------- stare
   var KEY = 'straja.v1';
-  var DEFAULTS = { lang: null, theme: 'auto', done: {}, userAi: [], trusted: [], scan: null, weekly: false, temps: [], registry: [], watchMin: 30, reviewed: {}, firstSeen: {}, termDays: 90, quarantine: null };
+  var DEFAULTS = { lang: null, theme: 'auto', done: {}, userAi: [], trusted: [], scan: null, weekly: false, temps: [], registry: [], watchMin: 30, reviewed: {}, firstSeen: {}, termDays: 90, quarantine: null, journalAll: false };
   var S = load();
   var ui = { tab: 'home', filter: 'all', q: '', tempFor: null, events: [], watching: false, secure: true, busy: false, lastAuto: 0, capture: { shot: false, rec: false, recording: false, shots: 0, last: 0 },
-    decoy: { active: false, started: 0, events: [], present: false }, decoyResult: null, mirror: null, sdk: 0, quarantineMsg: null };
+    decoy: { active: false, started: 0, events: [], present: false }, decoyResult: null, mirror: null, sdk: 0, quarantineMsg: null,
+    listener: null, probePkg: '', probeCode: Core.probeWord(), probeShown: false };
 
   function load() {
     var s = {};
@@ -351,9 +352,71 @@
       (ui.quarantineMsg ? '<p class="banner" role="status" id="quarantine-result">' + esc(ui.quarantineMsg) + '</p>' : '');
     return head + body + '<p class="muted small">' + esc(t('quarantine.note')) + '</p></section>';
   }
+  function labelOf(pkg) {
+    if (!pkg) return t('probe.any');
+    return nameOf(pkg, apps()) || Data.MESSAGING[pkg] || pkg;
+  }
+  function listenerGate() {
+    var L = ui.listener;
+    if (!isAndroid) return '<p class="muted">' + esc(t('err.native')) + '</p>';
+    if (!L || !L.enabled) {
+      return '<p class="banner">' + esc(t('listener.need')) + '</p><div class="acts">' + btn('open', t('listener.grant'), { target: 'ownlistener' }, 'btn primary') + '</div>';
+    }
+    return '';
+  }
+  function listenerFoot() {
+    var L = ui.listener;
+    if (!L || !L.enabled) return '';
+    return '<p class="muted small">' + esc(t('listener.on')) + '</p><div class="acts">' + btn('open', t('listener.revoke'), { target: 'ownlistener' }) + '</div>';
+  }
+  function probeCard() {
+    var head = '<section class="card" id="probe"><h2>' + esc(t('probe.title')) + '</h2><p>' + esc(t('probe.desc')) + '</p>';
+    var gate = listenerGate();
+    if (gate) return head + gate + '</section>';
+    var pr = ui.listener.probe || {}, body;
+    var installed = apps().filter(function (a) { return Data.MESSAGING[a.pkg]; });
+    var opts = '<option value="">' + esc(t('probe.any')) + '</option>' + installed.map(function (a) {
+      return '<option value="' + esc(a.pkg) + '"' + (ui.probePkg === a.pkg ? ' selected' : '') + '>' + esc(a.label) + '</option>'; }).join('');
+    if (pr.active) {
+      body = '<p class="code" id="probe-code">' + esc(t('probe.code', { code: pr.code })) + '</p><p>' + esc(t('probe.how')) + '</p>' +
+        '<p class="banner" role="status">' + esc(t('probe.running', { when: fmtTime(pr.until) })) + '</p>' +
+        '<div class="acts">' + btn('probe-result', t('probe.result'), {}, 'btn primary') + '</div>';
+    } else {
+      body = '<label class="lbl" for="psel">' + esc(t('probe.pick')) + '</label><select id="psel" class="inp" data-chg="probe-pkg">' + opts + '</select>' +
+        '<p class="code" id="probe-code">' + esc(t('probe.code', { code: ui.probeCode })) + '</p><p>' + esc(t('probe.how')) + '</p>' +
+        '<div class="acts">' + btn('probe-start', t('probe.start', { n: Data.PROBE_MINUTES }), {}, 'btn primary') + '</div>';
+    }
+    var res = '';
+    if (ui.probeShown) {
+      var v = Core.probeVerdict(pr), app = labelOf(pr.exposed && pr.hitPkg ? pr.hitPkg : pr.pkg);
+      res = '<p class="banner' + (v === 'exposed' ? ' alert' : '') + '" role="status" id="probe-result">' + esc(t('probe.v.' + v, { app: app, n: pr.seen || 0 })) + '</p>';
+    }
+    return head + body + res + listenerFoot() + '</section>';
+  }
+  function journalCard() {
+    var head = '<section class="card" id="journal"><h2>' + esc(t('journal.title')) + '</h2><p>' + esc(t('journal.desc')) + '</p>';
+    var gate = listenerGate();
+    if (gate) return head + gate + '</section>';
+    var L = ui.listener, day = Core.journalDay(L.journal, L.today);
+    var others = apps().filter(function (a) { return a.notif; }).length;
+    var scope = '<label class="lbl" for="jscope">' + esc(t('journal.scope')) + '</label><select id="jscope" class="inp" data-chg="journal-scope">' +
+      '<option value="msg"' + (S.journalAll ? '' : ' selected') + '>' + esc(t('journal.scope.msg')) + '</option>' +
+      '<option value="all"' + (S.journalAll ? ' selected' : '') + '>' + esc(t('journal.scope.all')) + '</option></select>';
+    var today = day.n
+      ? '<p id="journal-today"><strong>' + esc(t('journal.today', { n: day.n, k: day.rows.length, m: others })) + '</strong></p>' +
+        (others ? '' : '<p class="muted small">' + esc(t('journal.nolisteners')) + '</p>')
+      : '<p class="muted" id="journal-today">' + esc(t('journal.today.none')) + '</p>';
+    var days = Object.keys(L.journal || {}).sort().reverse().slice(0, 7).map(function (d) {
+      var x = Core.journalDay(L.journal, d);
+      return '<h3>' + esc(d) + '</h3><ul class="list">' + x.rows.map(function (r) {
+        return '<li class="row"><div><strong>' + esc(labelOf(r.pkg)) + '</strong><span class="muted small">' + esc(t('journal.row', { n: r.n, x: r.withText })) + '</span></div></li>'; }).join('') + '</ul>';
+    }).join('');
+    return head + '<label class="switch"><input type="checkbox" data-chg="journal"' + (L.journalOn ? ' checked' : '') + '><span>' + esc(t('journal.on')) + '</span></label>' +
+      scope + today + days + (days ? '<div class="acts">' + btn('journal-clear', t('journal.clear'), {}) + '</div>' : '') + listenerFoot() + '</section>';
+  }
   function viewProof() {
     return header() + '<section class="card soft"><h2>' + esc(t('proof.title')) + '</h2><p>' + esc(t('proof.intro')) + '</p></section>' +
-      decoyCard() + mirrorCard() + captureCard() + quarantineCard() + shareCard();
+      decoyCard() + mirrorCard() + probeCard() + journalCard() + captureCard() + quarantineCard() + shareCard();
   }
 
   // ---- ghid
@@ -527,6 +590,23 @@
       var d = Core.deviceRisk(apps());
       toast((await copy(Core.shareSummary(d, S.scan && S.scan.ts))) ? t('others.copied') : t('err.settings'));
     },
+    'probe-start': async function () {
+      if (!Straja) { toast(t('err.native')); return; }
+      ui.probeShown = false;
+      ui.listener = await Straja.probeStart({ pkg: ui.probePkg, code: ui.probeCode, minutes: Data.PROBE_MINUTES });
+      render();
+    },
+    'probe-result': async function () {
+      if (!Straja) return;
+      var st = await Straja.listenerStatus();
+      // oprim proba doar când avem un răspuns; altfel utilizatorul mai poate aștepta mesajul
+      if (st.probe && (st.probe.exposed || st.probe.seen > 0)) { await Straja.probeStop(); st.probe.active = false; ui.probeCode = Core.probeWord(); }
+      ui.listener = st; ui.probeShown = true; render();
+    },
+    'journal-clear': async function () {
+      if (!Straja) return;
+      ui.listener = await Straja.journalSet({ enabled: !!(ui.listener && ui.listener.journalOn), scope: journalScope(), clear: true }); render();
+    },
     'decoy-start': async function () {
       if (!Straja) { toast(t('err.native')); return; }
       if (!(await ensureNotif())) { toast(t('temp.denied')); return; }
@@ -602,6 +682,13 @@
     else if (k === 'interval') { S.watchMin = parseInt(el.value, 10); save(); if (ui.watching) setWatch(true); }
     else if (k === 'lang') { S.lang = el.value; save(); syncTexts(); if (S.weekly) setWeekly(true); render(); }
     else if (k === 'theme') { S.theme = el.value; save(); render(); }
+    else if (k === 'probe-pkg') { ui.probePkg = el.value; }
+    else if (k === 'journal' || k === 'journal-scope') {
+      if (!Straja) return;
+      var on = k === 'journal' ? el.checked : !!(ui.listener && ui.listener.journalOn);
+      if (k === 'journal-scope') { S.journalAll = el.value === 'all'; save(); }
+      Straja.journalSet({ enabled: on, scope: journalScope() }).then(function (st) { ui.listener = st; render(); });
+    }
     else if (k === 'quarantine') {
       var lab = el.options[el.selectedIndex] ? el.options[el.selectedIndex].textContent : el.value;
       S.quarantine = { pkg: el.value, label: lab }; ui.quarantineMsg = null; save(); render();
@@ -628,11 +715,20 @@
 
   // La revenirea din Setări (după ce utilizatorul a retras un acces), rescanăm discret.
   function onResume() {
-    if (document.hidden || !Straja || !S.scan) return;
+    if (document.hidden || !Straja) return;
+    refreshListener().then(function () { if (ui.tab === 'proof') render(); });
+    if (!S.scan) return;
     var now = Date.now();
     if (now - ui.lastAuto < 3000) return;
     ui.lastAuto = now;
     doScan(true);
+  }
+  function journalScope() { return S.journalAll ? '*' : Object.keys(Data.MESSAGING).join(','); }
+  async function refreshListener() {
+    if (!Straja || !Straja.listenerStatus) return;
+    try {
+      ui.listener = await Straja.listenerStatus();
+    } catch (e) { /* plugin vechi */ }
   }
   document.addEventListener('visibilitychange', onResume);
 
@@ -645,6 +741,7 @@
         var s = await Straja.getSecure(); ui.secure = !!s.secure;
         syncTexts();
       } catch (err) { /* plugin indisponibil: rămânem pe valorile implicite */ }
+      await refreshListener();
       try {
         ui.decoy = await Straja.decoyStatus();
         var inf = await Straja.info(); ui.sdk = inf.sdk || 0;

@@ -2,7 +2,14 @@
 
 README files, the presentation page and the app are in 8 languages (en, ro, fr, it, es, pt, de, hu); this changelog is English only.
 
-## 1.2.0 — 2026-12-11
+## 1.3.0 — 2026-12-11
+
+* Shielding check: after hiding message content in an app's notification settings, a test word is sent to you and STRAJA reports whether it appeared in the notification (exposed) or not (shielded).
+* Exposure log: counts, per day and per app, how many notifications other programs could read and how many carried visible text. Only numbers are stored.
+* Both use an optional notification listener that stays off until you enable it in system settings; it stores no text, the app still has no network permission, and a button takes you back to withdraw the access.
+* The emulator smoke test posts real notifications and checks both verdicts end to end.
+
+## 1.2.0 — 2026-12-11 (published together with 1.3.0)
 
 * The decoy: a fake message notification; if it is dismissed, opened or answered while the screen is off, a program with notification access acted. Agents that only read cannot be seen this way, and the app says so.
 * The mirror: a native test screen that counts how many times an accessibility client asks for its content.

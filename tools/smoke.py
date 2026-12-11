@@ -58,7 +58,7 @@ def screen():
     return (int(m.group(1)), int(m.group(2))) if m else (1080, 1920)
 
 
-def tap(pattern, package=None):
+def tap(pattern, package=None, nav=False):
     """Atinge primul element al cărui text se potrivește; derulează dacă e sub marginea ecranului."""
     rx = re.compile(pattern, re.I)
     w, h = screen()
@@ -74,7 +74,8 @@ def tap(pattern, package=None):
                 y = (int(m.group(2)) + int(m.group(4))) // 2
                 if int(m.group(4)) - int(m.group(2)) < 4:
                     continue  # element tăiat de marginea ecranului
-                if 0.12 * h < y < 0.80 * h:
+                # bara de file e fixă jos; conținutul trebuie adus deasupra ei înainte de atingere
+                if (nav and y > 0.5 * h) or (not nav and 0.10 * h < y < 0.82 * h):
                     adb('shell', 'input', 'tap', str(x), str(y))
                     print('tap ' + t[:40])
                     time.sleep(2)
@@ -113,9 +114,9 @@ def main():
     wait_for(r'(Low|Medium|High) risk', 60, 'scanarea reală întoarce un scor')
     wait_for(r'Keyboards', 10, 'tastaturile apar între căile de acces')
     alive()
-    tap(r'^Apps$')
+    tap(r'^Apps$', nav=True)
     wait_for(r'Apps with access', 20, 'fila Aplicații')
-    tap(r'^Proof$')
+    tap(r'^Proof$', nav=True)
     wait_for(r'Capture witness', 20, 'fila Dovezi')
     wait_for(r'Mutual guard', 10, 'Straja reciprocă')
     alive()
@@ -152,6 +153,51 @@ def extra():
         dump()
     tap(r'^Done$')
     wait_for(r'The screen content was requested \d+ times', 20, 'oglinda numără interogările de accesibilitate')
+    alive()
+
+    listener()
+
+
+def listener():
+    """Proba blindării și jurnalul: STRAJA primește (doar în test) acces la notificări, iar shell-ul publică notificări reale."""
+    cmp = PKG + '/' + PKG + '.ExposureListener'
+    adb('shell', 'cmd', 'notification', 'allow_listener', cmp)
+    time.sleep(3)
+    adb('shell', 'am', 'start', '-W', '-n', PKG + '/.MainActivity')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+    time.sleep(1)
+    adb('shell', 'am', 'start', '-W', '-n', PKG + '/.MainActivity')  # revenire: aplicația recitește starea accesului
+    time.sleep(3)
+    tap(r'^Start the check')
+    seen = wait_for(r'Check running until', 20, 'proba blindării pornește')
+    m = re.search(r'STRAJA-\d{4}', seen)
+    if not m:
+        fail('nu am găsit cuvântul de test pe ecran')
+    code = m.group(0)
+    tap(r'^See the result$')
+    wait_for(r'(No notification arrived from Any app yet|Shielded: \d+ notifications)', 20, 'fără notificări, proba nu inventează un rezultat')
+    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t1', 'New message')
+    time.sleep(3)
+    tap(r'^See the result$')
+    wait_for(r'Shielded: \d+ notifications arrived', 20, 'notificare fără cuvânt = blindat')
+    tap(r'^Start the check')
+    seen = wait_for(r'Check running until', 20, 'a doua probă')
+    code = re.search(r'STRAJA-\d{4}', seen).group(0)
+    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t2', 'hello ' + code + ' bye')
+    time.sleep(3)
+    tap(r'^See the result$')
+    wait_for(r'Exposed: the test word appeared in a notification', 20, 'cuvântul în notificare = expus (ascultătorul real îl vede)')
+    alive()
+    # jurnal: toate aplicațiile, apoi o notificare reală
+    tap(r'^Keep the log$')
+    time.sleep(2)
+    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+    adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', 'straja_t3', 'counted or not')
+    time.sleep(3)
+    adb('shell', 'am', 'start', '-W', '-n', PKG + '/.MainActivity')
+    time.sleep(3)
+    wait_for(r'Nothing counted today', 20, 'jurnalul implicit ignoră aplicațiile care nu sunt de mesagerie')
+    adb('shell', 'cmd', 'notification', 'disallow_listener', cmp)
     alive()
 
 

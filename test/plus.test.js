@@ -221,3 +221,87 @@ test('browser (demo): testele native spun că au nevoie de aplicația Android, f
   assert.match(b.$('#toast').textContent, /aplicația Android/);
   assert.deepEqual(b.errors, []);
 });
+
+// ---------------------------------------------------------------- 1.3: Proba blindării, Jurnalul de expunere
+function listenerMock() {
+  const st = { enabled: false, journalOn: false, journalScope: '', today: '2026-12-11', journal: {},
+    probe: { active: false, until: 0, pkg: '', code: '', seen: 0, exposed: false, hitPkg: '' } };
+  const snap = () => JSON.parse(JSON.stringify(st));
+  const m = nativeMock({
+    listenerStatus: async () => snap(),
+    probeStart: async (a) => { m.calls.push(['probeStart', a]); Object.assign(st.probe, { active: true, until: Date.now() + a.minutes * 60000, pkg: a.pkg, code: a.code, seen: 0, exposed: false, hitPkg: '' }); return snap(); },
+    probeStop: async () => { m.calls.push(['probeStop']); st.probe.active = false; return snap(); },
+    journalSet: async (a) => { m.calls.push(['journalSet', a]); st.journalOn = !!a.enabled; if (a.scope !== undefined) st.journalScope = a.scope; if (a.clear) st.journal = {}; return snap(); }
+  });
+  m.listener = st;
+  return m;
+}
+
+test('proba blindării și jurnalul: logica verdictelor (numai numere)', () => {
+  assert.equal(Core.probeVerdict({ seen: 0, exposed: false }), 'nothing');
+  assert.equal(Core.probeVerdict({ seen: 2, exposed: false }), 'hidden');
+  assert.equal(Core.probeVerdict({ seen: 2, exposed: true }), 'exposed');
+  assert.match(Core.probeWord(), /^STRAJA-\d{4}$/);
+  const j = { '2026-12-11': { 'com.whatsapp': [5, 4], 'org.thoughtcrime.securesms': [9, 0] } };
+  assert.deepEqual(Core.journalDay(j, '2026-12-11'), { n: 14, withText: 4, rows: [{ pkg: 'org.thoughtcrime.securesms', n: 9, withText: 0 }, { pkg: 'com.whatsapp', n: 5, withText: 4 }] });
+  assert.deepEqual(Core.journalDay(j, '2026-12-10'), { n: 0, withText: 0, rows: [] });
+});
+
+test('interfață Android: fără acces, testele explică de ce îl cer și duc la setarea potrivită', async () => {
+  const m = listenerMock();
+  const b = boot((w) => { w.Capacitor = m.cap; });
+  await tick(40);
+  b.click('[data-act="tab"][data-v="proof"]');
+  assert.match(b.$('#probe').textContent, /Nu păstrează niciun text, nu are acces la rețea/);
+  assert.ok(!b.$('[data-act="probe-start"]'));
+  b.click('#probe [data-act="open"][data-target="ownlistener"]'); await tick();
+  assert.deepEqual(JSON.parse(JSON.stringify(m.calls.find((c) => c[0] === 'open')[1])), { target: 'ownlistener', pkg: '' });
+});
+
+test('interfață Android: proba blindării — expus, blindat și „nimic încă”', async () => {
+  const m = listenerMock(); m.listener.enabled = true;
+  const b = boot((w) => { w.Capacitor = m.cap; });
+  await tick(40);
+  b.click('[data-act="scan"]'); await tick(40);
+  b.click('[data-act="tab"][data-v="proof"]');
+  const sel = b.$('#psel');
+  assert.ok([...sel.options].some((o) => o.value === 'org.thoughtcrime.securesms'), 'Signal e instalat în datele demo');
+  sel.value = 'org.thoughtcrime.securesms'; sel.dispatchEvent(new b.w.Event('change', { bubbles: true }));
+  const code = b.$('#probe-code').textContent.match(/STRAJA-\d{4}/)[0];
+  b.click('[data-act="probe-start"]'); await tick(40);
+  assert.deepEqual(JSON.parse(JSON.stringify(m.calls.find((c) => c[0] === 'probeStart')[1])), { pkg: 'org.thoughtcrime.securesms', code, minutes: 5 });
+  b.click('[data-act="probe-result"]'); await tick(40);
+  assert.match(b.$('#probe-result').textContent, /Încă nu a sosit nicio notificare de la Signal/);
+  assert.ok(!m.calls.some((c) => c[0] === 'probeStop'), 'proba continuă cât timp nu a sosit nimic');
+  m.listener.probe.seen = 2;
+  b.click('[data-act="probe-result"]'); await tick(40);
+  assert.match(b.$('#probe-result').textContent, /Blindat: au sosit 2 notificări de la Signal/);
+  b.click('[data-act="probe-start"]'); await tick(40);
+  Object.assign(m.listener.probe, { seen: 1, exposed: true, hitPkg: 'org.thoughtcrime.securesms' });
+  b.click('[data-act="probe-result"]'); await tick(40);
+  assert.match(b.$('#probe-result').textContent, /Expus: cuvântul de test a apărut într-o notificare de la Signal/);
+  assert.match(b.$('#probe').textContent, /Retrage accesul STRAJA/);
+  assert.deepEqual(b.errors, []);
+});
+
+test('interfață Android: jurnalul de expunere numără, arată câte programe puteau citi și se poate șterge', async () => {
+  const m = listenerMock(); m.listener.enabled = true;
+  const b = boot((w) => { w.Capacitor = m.cap; });
+  await tick(40);
+  b.click('[data-act="scan"]'); await tick(40);
+  b.click('[data-act="tab"][data-v="proof"]');
+  assert.match(b.$('#journal-today').textContent, /Nimic numărat azi/);
+  const sw = b.$('#journal input[data-chg="journal"]'); sw.checked = true; sw.dispatchEvent(new b.w.Event('change', { bubbles: true })); await tick(40);
+  const set = m.calls.find((c) => c[0] === 'journalSet')[1];
+  assert.equal(set.enabled, true); assert.match(set.scope, /org\.thoughtcrime\.securesms/); assert.notEqual(set.scope, '*');
+  m.listener.journal = { '2026-12-11': { 'org.thoughtcrime.securesms': [9, 0], 'com.whatsapp': [5, 4] } };
+  b.w.document.dispatchEvent(new b.w.Event('visibilitychange')); await tick(60);
+  assert.match(b.$('#journal-today').textContent, /Azi: 14 notificări din 2 aplicații au putut fi citite de 4 alte programe/);
+  assert.match(b.$('#journal').textContent, /Signal9 notificări, 0 cu text vizibil/);
+  assert.match(b.$('#journal').textContent, /WhatsApp5 notificări, 4 cu text vizibil/);
+  const sc = b.$('#jscope'); sc.value = 'all'; sc.dispatchEvent(new b.w.Event('change', { bubbles: true })); await tick(40);
+  assert.equal(m.calls.filter((c) => c[0] === 'journalSet').pop()[1].scope, '*');
+  b.click('[data-act="journal-clear"]'); await tick(40);
+  assert.match(b.$('#journal-today').textContent, /Nimic numărat azi/);
+  assert.deepEqual(b.errors, []);
+});

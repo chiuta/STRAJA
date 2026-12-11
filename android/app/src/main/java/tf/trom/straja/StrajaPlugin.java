@@ -84,6 +84,15 @@ public class StrajaPlugin extends Plugin {
             case "assistant":
                 i = new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS);
                 break;
+            case "ownlistener":
+                if (Build.VERSION.SDK_INT >= 30) {
+                    i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS);
+                    i.putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                            new android.content.ComponentName(getContext(), ExposureListener.class).flattenToString());
+                } else {
+                    i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+                }
+                break;
             case "keyboard":
                 i = new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);
                 break;
@@ -256,6 +265,66 @@ public class StrajaPlugin extends Plugin {
         o.put("ms", d == null ? 0 : d.getLongExtra("ms", 0));
         o.put("completed", d != null);
         call.resolve(o);
+    }
+
+    // ---- ascultătorul opțional: proba blindării și jurnalul de expunere ----
+
+    @PluginMethod
+    public void listenerStatus(PluginCall call) {
+        android.content.SharedPreferences p = Watcher.prefs(getContext());
+        JSObject o = new JSObject();
+        o.put("enabled", ExposureListener.enabled(getContext()));
+        o.put("journalOn", p.getBoolean("journalOn", false));
+        o.put("journalScope", p.getString("journalPkgs", ""));
+        o.put("today", ExposureListener.today());
+        long until = p.getLong("probeUntil", 0);
+        JSObject pr = new JSObject();
+        pr.put("active", System.currentTimeMillis() < until);
+        pr.put("until", until);
+        pr.put("pkg", p.getString("probePkg", ""));
+        pr.put("code", p.getString("probeCode", ""));
+        pr.put("seen", p.getInt("probeSeen", 0));
+        pr.put("exposed", p.getBoolean("probeExposed", false));
+        pr.put("hitPkg", p.getString("probeHitPkg", ""));
+        o.put("probe", pr);
+        try {
+            o.put("journal", new JSONObject(p.getString("journal", "{}")));
+        } catch (Exception e) {
+            o.put("journal", new JSONObject());
+        }
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void probeStart(PluginCall call) {
+        Integer m = call.getInt("minutes", 5);
+        int minutes = m == null ? 5 : Math.max(1, Math.min(60, m));
+        Watcher.prefs(getContext()).edit()
+                .putString("probePkg", call.getString("pkg", ""))
+                .putString("probeCode", call.getString("code", ""))
+                .putLong("probeUntil", System.currentTimeMillis() + minutes * 60000L)
+                .putInt("probeSeen", 0)
+                .putBoolean("probeExposed", false)
+                .putString("probeHitPkg", "")
+                .apply();
+        listenerStatus(call);
+    }
+
+    @PluginMethod
+    public void probeStop(PluginCall call) {
+        Watcher.prefs(getContext()).edit().putLong("probeUntil", 0).apply();
+        listenerStatus(call);
+    }
+
+    @PluginMethod
+    public void journalSet(PluginCall call) {
+        android.content.SharedPreferences.Editor e = Watcher.prefs(getContext()).edit();
+        e.putBoolean("journalOn", Boolean.TRUE.equals(call.getBoolean("enabled", false)));
+        String scope = call.getString("scope");
+        if (scope != null) e.putString("journalPkgs", scope);
+        if (Boolean.TRUE.equals(call.getBoolean("clear", false))) e.putString("journal", "{}");
+        e.apply();
+        listenerStatus(call);
     }
 
     // ---- martorul de captură: Android anunță aplicația când propriul ecran e capturat (14+) sau înregistrat (15+) ----

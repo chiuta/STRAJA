@@ -33,6 +33,18 @@
         <!-- Momeala: primește ce se întâmplă cu notificarea-capcană -->
         <receiver android:name=".Decoy" android:exported="false" />
 
+        <!-- Ascultător de notificări OPȚIONAL (proba blindării, jurnalul de expunere). Inactiv până când
+             utilizatorul îl activează din setările sistemului; nu păstrează text și nu are rețea. -->
+        <service
+            android:name=".ExposureListener"
+            android:label="@string/listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- Verificarea periodică a accesului acordat aplicațiilor -->
         <service
             android:name=".WatchJobService"

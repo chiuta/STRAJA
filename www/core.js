@@ -160,6 +160,27 @@
     return off.length ? { level: 'program', events: off } : { level: 'maybe', events: list };
   }
 
+  /** Proba blindării: 'exposed' (cuvântul a apărut), 'hidden' (au sosit notificări fără el), 'nothing'. */
+  function probeVerdict(probe) {
+    if (!probe) return 'nothing';
+    if (probe.exposed) return 'exposed';
+    return probe.seen > 0 ? 'hidden' : 'nothing';
+  }
+
+  /** Jurnalul de expunere pentru o zi: {n, withText, rows:[{pkg, n, withText}]} (numai numere). */
+  function journalDay(journal, day) {
+    var d = (journal && journal[day]) || {}, rows = [], n = 0, x = 0;
+    Object.keys(d).forEach(function (pkg) {
+      var c = d[pkg] || [0, 0];
+      rows.push({ pkg: pkg, n: c[0] || 0, withText: c[1] || 0 });
+      n += c[0] || 0; x += c[1] || 0;
+    });
+    rows.sort(function (a, b) { return b.n - a.n || a.pkg.localeCompare(b.pkg); });
+    return { n: n, withText: x, rows: rows };
+  }
+
+  function probeWord() { return 'STRAJA-' + (1000 + Math.floor(Math.random() * 9000)); }
+
   function code6() {
     var n = String(100000 + Math.floor(Math.random() * 900000));
     return n.slice(0, 3) + ' ' + n.slice(3);
@@ -189,7 +210,7 @@
   return {
     W: W, PERM_KEYS: PERM_KEYS, DECL_KEYS: DECL_KEYS, KIND_KEYS: KIND_KEYS, LEVELS: LEVELS,
     detectAi: detectAi, agentProfile: agentProfile, appRisk: appRisk, sensitive: sensitive, staleInfo: staleInfo,
-    reasonKey: reasonKey, decoyVerdict: decoyVerdict, code6: code6, shareSummary: shareSummary, parseShare: parseShare, STALE_FACTOR: STALE_FACTOR, levelOf: levelOf, deviceRisk: deviceRisk,
+    reasonKey: reasonKey, decoyVerdict: decoyVerdict, probeVerdict: probeVerdict, journalDay: journalDay, probeWord: probeWord, code6: code6, shareSummary: shareSummary, parseShare: parseShare, STALE_FACTOR: STALE_FACTOR, levelOf: levelOf, deviceRisk: deviceRisk,
     applicable: applicable, progress: progress, sortApps: sortApps,
     eventKindKey: eventKindKey, buildReport: buildReport
   };

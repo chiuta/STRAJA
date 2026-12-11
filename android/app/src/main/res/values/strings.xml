@@ -4,4 +4,5 @@
     <string name="title_activity_main">STRAJA</string>
     <string name="package_name">tf.trom.straja</string>
     <string name="custom_url_scheme">tf.trom.straja</string>
+    <string name="listener_label">STRAJA – proof tests (optional)</string>
 </resources>
