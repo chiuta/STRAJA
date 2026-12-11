@@ -185,10 +185,14 @@ def extra():
 
 def post(tag, text):
     """Publică o notificare ca shell și raportează ce vede sistemul (diagnostic pentru CI)."""
-    out = adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', tag, "'" + text + "'")
+    pre = [adb('shell', 'pm', 'grant', 'com.android.shell', 'android.permission.POST_NOTIFICATIONS'),
+           adb('shell', 'cmd', 'appops', 'set', 'com.android.shell', 'POST_NOTIFICATION', 'allow'),
+           adb('shell', 'cmd', 'notification', 'allow_assistant', 'none')]
+    print('::warning::pre ' + ' / '.join(x.strip()[:80] for x in pre))
+    out = adb('shell', 'cmd', 'notification', 'post', '-S', 'bigtext', '-t', 'Ana', tag, "'" + text + "'")
     time.sleep(3)
     d = adb('shell', 'dumpsys', 'notification', '--noredact')
-    rows = [l.strip()[:200] for l in d.splitlines() if tag in l or 'pkg=com.android.shell' in l]
+    rows = [l.strip()[:200] for l in d.splitlines() if tag in l or 'pkg=com.android.shell' in l or 'shell_cmd' in l or 'com.android.shell' in l]
     live = [l.strip()[:120] for l in d.splitlines() if 'tf.trom.straja' in l and 'Listener' in l]
     print('::warning::post %s -> %s | rows=%s | straja=%s' % (tag, out.strip().replace('\n', ' ')[:120], rows[:4], live[:3]))
     return tag in d
