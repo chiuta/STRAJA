@@ -6,7 +6,7 @@
 
 > **Um escudo contra os agentes de IA que leem o seu telemóvel**
 
-_Version: 2.0.0 · 2026-12-11_
+_Version: 2.0.1 · 2026-12-11_
 
 A STRAJA mostra que apps podem ler as suas notificações, o ecrã, as fotografias e os SMS, avisa-o quando uma nova obtém acesso e leva-o ao ecrã exato das definições para o revogar. Offline, sem contas, sem permissão de Internet.
 

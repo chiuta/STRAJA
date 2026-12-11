@@ -6,7 +6,7 @@
 
 > **A shield against AI agents that read your phone**
 
-_Version: 2.0.0 · 2026-12-11_
+_Version: 2.0.1 · 2026-12-11_
 
 STRAJA shows which apps can read your notifications, your screen, your photos and your SMS, warns you when a new one gets access, and walks you to the exact settings screen to revoke it. Offline, no accounts, no internet permission.
 

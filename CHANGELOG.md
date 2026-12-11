@@ -2,6 +2,16 @@
 
 README files, the presentation page and the app are in 8 languages (en, ro, fr, it, es, pt, de, hu); this changelog is English only.
 
+## 2.0.1 — 2026-12-11
+
+Adversarial audit of 2.0.0.
+
+* Stricter content policy: scripts and connections only from the app itself (before, only plugins/forms were restricted).
+* Scheduled automatic withdrawals now survive a restart: they are kept on the device and re-armed at boot, when the app opens and from the periodic check; one that came due while the phone was off is carried out at once.
+* Shizuku commands have a time limit and no longer risk blocking; package names are validated before use.
+* Screen readers (TalkBack and similar) are never withdrawn automatically.
+* New tests: a hostile app name cannot inject markup, policy and boot re-arming are checked.
+
 ## 2.0.0 — 2026-12-11
 
 * Direct withdrawal (optional, experimental): with the separate Shizuku app running and approved, STRAJA withdraws notification, accessibility and photo/SMS access itself, and temporary access is withdrawn automatically when it expires. Without Shizuku nothing changes. Verified by compilation and unit tests only, not on a device with Shizuku.

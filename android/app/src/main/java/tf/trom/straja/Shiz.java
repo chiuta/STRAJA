@@ -84,26 +84,79 @@ final class Shiz {
         }
     }
 
-    /** Rulează o comandă cu drepturile Shizuku (shell). */
+    /** Rulează o comandă cu drepturile Shizuku (shell), cu limită de timp (un receiver nu poate aștepta la nesfârșit). */
     static Out exec(String... cmd) {
-        Out out = new Out();
+        final Out out = new Out();
         try {
             Method m = Class.forName(CLS).getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
             m.setAccessible(true);
-            Process p = (Process) m.invoke(null, cmd, null, null);
-            StringBuilder sb = new StringBuilder();
-            BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
-            String line;
-            while ((line = r.readLine()) != null) sb.append(line).append('\n');
-            BufferedReader e = new BufferedReader(new InputStreamReader(p.getErrorStream()));
-            while ((line = e.readLine()) != null) sb.append(line).append('\n');
-            out.code = p.waitFor();
-            out.text = sb.toString().trim();
+            final Process p = (Process) m.invoke(null, cmd, null, null);
+            final StringBuilder err = new StringBuilder();
+            Thread te = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        BufferedReader e = new BufferedReader(new InputStreamReader(p.getErrorStream()));
+                        String l;
+                        while ((l = e.readLine()) != null) synchronized (err) { err.append(l).append('\n'); }
+                    } catch (Exception ignored) {
+                        // fluxul s-a închis
+                    }
+                }
+            });
+            te.start();
+            final StringBuilder so = new StringBuilder();
+            Thread to = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
+                        String l;
+                        while ((l = r.readLine()) != null) synchronized (so) { so.append(l).append('\n'); }
+                    } catch (Exception ignored) {
+                        // fluxul s-a închis
+                    }
+                }
+            });
+            to.start();
+            long end = System.currentTimeMillis() + 15000;
+            boolean done = false;
+            while (System.currentTimeMillis() < end) {
+                try {
+                    out.code = p.exitValue();
+                    done = true;
+                    break;
+                } catch (IllegalThreadStateException running) {
+                    Thread.sleep(50);
+                }
+            }
+            if (!done) {
+                p.destroy();
+                out.code = -1;
+                out.text = "timeout";
+                return out;
+            }
+            to.join(1000);
+            te.join(1000);
+            StringBuilder all = new StringBuilder();
+            synchronized (so) { all.append(so); }
+            synchronized (err) { all.append(err); }
+            out.text = all.toString().trim();
         } catch (Throwable t) {
             Throwable c = t.getCause() == null ? t : t.getCause();
             out.text = String.valueOf(c.getMessage() == null ? c.getClass().getSimpleName() : c.getMessage());
         }
         return out;
+    }
+
+    /** Cititoarele de ecran nu se retrag niciodată automat: pentru un utilizator orb ar însemna pierderea telefonului. */
+    static final java.util.Set<String> PROTECTED_READERS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "com.google.android.marvin.talkback", "com.android.talkback", "com.samsung.android.accessibility.talkback",
+            "com.google.android.accessibility.selecttospeak", "com.google.android.apps.accessibility.voiceaccess",
+            "com.nvaccess.nvda", "com.dolphin.android.screenreader", "com.hjwordgames.accessibility"));
+
+    static boolean validPackage(String pkg) {
+        return pkg != null && pkg.length() <= 255 && pkg.matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+");
     }
 
     /**
@@ -112,6 +165,10 @@ final class Shiz {
      */
     static List<String> revoke(Context ctx, String pkg, List<String> kinds) {
         List<String> failed = new ArrayList<>();
+        if (!validPackage(pkg)) {
+            failed.add("invalid_package");
+            return failed;
+        }
         AccessScanner.App app = AccessScanner.byPackage(AccessScanner.scan(ctx)).get(pkg);
         if (app == null) {
             failed.add("not_installed");
@@ -123,7 +180,9 @@ final class Shiz {
                 if (!o.ok()) failed.add("notif: " + o.text);
             }
         }
-        if (kinds.contains("a11y") && !app.a11yComponents.isEmpty()) {
+        if (kinds.contains("a11y") && !app.a11yComponents.isEmpty() && PROTECTED_READERS.contains(pkg)) {
+            failed.add("a11y: protected_screen_reader");
+        } else if (kinds.contains("a11y") && !app.a11yComponents.isEmpty()) {
             Out cur = exec("settings", "get", "secure", "enabled_accessibility_services");
             if (!cur.ok()) {
                 failed.add("a11y: " + cur.text);

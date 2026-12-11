@@ -388,3 +388,33 @@ test('interfață iPhone: capturile completează registrul după confirmarea uti
   assert.equal(b.w.__STRAJA__.state().registry.length, 3, 'fără dubluri la a doua importare');
   assert.deepEqual(b.errors, []);
 });
+
+test('audit: pachetele și excepția cititoarelor de ecran sunt validate în codul nativ', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../android/app/src/main/java/tf/trom/straja/Shiz.java'), 'utf8');
+  assert.match(src, /validPackage/);
+  assert.match(src, /com\.google\.android\.marvin\.talkback/);
+  const re = /[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+/;
+  const ok = (s) => new RegExp('^' + re.source + '$').test(s);
+  assert.ok(ok('com.google.android.apps.bard'));
+  for (const bad of ['', 'a', 'a;rm -rf /', 'com.x y', '../x.y', 'com.x\nsettings']) assert.ok(!ok(bad), bad);
+});
+
+test('audit: retragerile programate sunt persistate și rearmate după repornire', () => {
+  const dir = path.join(__dirname, '../android/app/src/main/');
+  const ar = fs.readFileSync(dir + 'java/tf/trom/straja/AutoRevoke.java', 'utf8');
+  const man = fs.readFileSync(dir + 'AndroidManifest.xml', 'utf8');
+  assert.match(ar, /static void rearm/);
+  assert.match(ar, /autoRevokes/);
+  assert.match(man, /BootReceiver[\s\S]*BOOT_COMPLETED/);
+  assert.match(man, /RECEIVE_BOOT_COMPLETED/);
+});
+
+test('audit: CSP restrictivă și fără permisiune de rețea', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../www/index.html'), 'utf8');
+  const csp = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
+  assert.match(csp, /default-src 'self'/);
+  assert.match(csp, /script-src 'self'/);
+  assert.doesNotMatch(csp, /unsafe-eval|script-src[^;]*unsafe-inline/);
+  assert.doesNotMatch(html, /<script(?![^>]*src=)[^>]*>/);
+  assert.doesNotMatch(html, /\son[a-z]+=/i);
+});

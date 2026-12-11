@@ -366,6 +366,10 @@ public class StrajaPlugin extends Plugin {
             call.reject("missing_arguments");
             return;
         }
+        if (!Shiz.validPackage(pkg)) {
+            call.reject("invalid_package");
+            return;
+        }
         if (!Shiz.granted()) {
             call.reject("shizuku_not_granted");
             return;
@@ -389,7 +393,7 @@ public class StrajaPlugin extends Plugin {
         Integer id = call.getInt("id");
         Double at = call.getDouble("at");
         String pkg = call.getString("pkg", "");
-        if (id == null || pkg == null || pkg.isEmpty()) {
+        if (id == null || !Shiz.validPackage(pkg)) {
             call.reject("missing_arguments");
             return;
         }
@@ -416,6 +420,7 @@ public class StrajaPlugin extends Plugin {
     @Override
     protected void handleOnStart() {
         super.handleOnStart();
+        AutoRevoke.rearm(getContext());
         try {
             if (Build.VERSION.SDK_INT >= 34 && shotCallback == null) shotCallback = Capture34.register(this);
             if (Build.VERSION.SDK_INT >= 35 && recCallback == null) recCallback = Capture35.register(this);

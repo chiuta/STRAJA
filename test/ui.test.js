@@ -227,3 +227,25 @@ test('fără resurse externe: nicio URL http(s) în www/', () => {
     assert.doesNotMatch(s, /https?:\/\//, 'URL extern în ' + f);
   }
 });
+
+test('audit: o aplicație ostilă cu markup în nume nu poate injecta HTML', async () => {
+  const evil = '<img src=x onerror="window.__pwn=1">"\'';
+  const demo = require('../www/data.js').demoScan();
+  demo.apps.push({ pkg: 'org.evil.app', label: evil, system: false, notif: true, a11y: true, readsScreen: true, assistant: false, perms: ['images', 'sms'], declared: ['overlay'], net: true });
+  const mock = androidMock();
+  const reg = mock.cap.registerPlugin;
+  mock.cap.registerPlugin = (n) => {
+    const p = reg(n);
+    return n === 'Straja' ? Object.assign({}, p, { scan: async () => ({ apps: demo.apps, assistantPkg: demo.assistantPkg, ts: Date.now() }) }) : p;
+  };
+  const b = boot({ cap: mock.cap, lang: 'en' });
+  await tick(60);
+  for (const tab of ['home', 'apps', 'monitor', 'proof']) {
+    const el = b.$(`[data-tab="${tab}"]`) || b.$$('#tabs button')[['home', 'apps', 'monitor', 'proof'].indexOf(tab)];
+    if (el) el.click();
+    await tick(40);
+    assert.equal(b.$$('img[src="x"]').length, 0, 'markup injectat în fila ' + tab);
+  }
+  assert.equal(b.w.__pwn, undefined);
+  assert.deepEqual(b.errors, []);
+});

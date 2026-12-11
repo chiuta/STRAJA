@@ -3,7 +3,7 @@
   'use strict';
 
   var Core = window.StrajaCore, Data = window.StrajaData, I18n = window.StrajaI18n, QR = window.StrajaQR;
-  var VERSION = '2.0.0';
+  var VERSION = '2.0.1';
   var cap = window.Capacitor || null;
   var platform = cap && cap.getPlatform ? cap.getPlatform() : 'web';
   var isNative = !!(cap && cap.isNativePlatform && cap.isNativePlatform());

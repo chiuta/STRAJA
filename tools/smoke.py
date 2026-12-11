@@ -184,12 +184,14 @@ def extra():
 
 
 def post(tag, text):
-    """Publică o notificare ca shell și arată ce a răspuns sistemul (diagnostic pentru CI)."""
+    """Publică o notificare ca shell și raportează ce vede sistemul (diagnostic pentru CI)."""
     out = adb('shell', 'cmd', 'notification', 'post', '-t', 'Ana', tag, "'" + text + "'")
-    time.sleep(2)
-    dump_n = adb('shell', 'dumpsys', 'notification', '--noredact')
-    print('post %s -> %r ; în sistem: %s' % (tag, out.strip()[:200], tag in dump_n))
-    return tag in dump_n
+    time.sleep(3)
+    d = adb('shell', 'dumpsys', 'notification', '--noredact')
+    rows = [l.strip()[:200] for l in d.splitlines() if tag in l or 'pkg=com.android.shell' in l]
+    live = [l.strip()[:120] for l in d.splitlines() if 'tf.trom.straja' in l and 'Listener' in l]
+    print('::warning::post %s -> %s | rows=%s | straja=%s' % (tag, out.strip().replace('\n', ' ')[:120], rows[:4], live[:3]))
+    return tag in d
 
 
 def listener():

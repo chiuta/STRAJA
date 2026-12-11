@@ -6,7 +6,7 @@
 
 > **Pajzs a telefonját olvasó mesterségesintelligencia-ügynökök ellen**
 
-_Version: 2.0.0 · 2026-12-11_
+_Version: 2.0.1 · 2026-12-11_
 
 A STRAJA megmutatja, mely appok olvashatják az értesítéseit, a képernyőjét, a fotóit és az SMS-eit, figyelmeztet, ha egy újabb hozzáférést kap, és elvisz a beállítások pontos képernyőjére, ahol visszavonhatja. Offline, fiókok nélkül, internetengedély nélkül.
 

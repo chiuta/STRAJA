@@ -2,7 +2,7 @@
 # Single source of truth for docs/index.html and the 8 README files.
 LANGS = ['en', 'ro', 'fr', 'it', 'es', 'pt', 'de', 'hu']
 NAMES = {'en': 'English', 'ro': 'Română', 'fr': 'Français', 'it': 'Italiano', 'es': 'Español', 'pt': 'Português', 'de': 'Deutsch', 'hu': 'Magyar'}
-VERSION = '2.0.0'
+VERSION = '2.0.1'
 DATE = '2026-12-11'
 
 T = {}

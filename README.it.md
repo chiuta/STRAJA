@@ -6,7 +6,7 @@
 
 > **Uno scudo contro gli agenti IA che leggono il tuo telefono**
 
-_Version: 2.0.0 · 2026-12-11_
+_Version: 2.0.1 · 2026-12-11_
 
 STRAJA mostra quali app possono leggere notifiche, schermo, foto e SMS, ti avvisa quando una nuova ottiene accesso e ti porta alla schermata esatta delle impostazioni per revocarlo. Offline, senza account, senza permesso Internet.
 

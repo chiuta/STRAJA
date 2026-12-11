@@ -13,7 +13,10 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.provider.Settings;
 
+import org.json.JSONObject;
+
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -35,12 +38,82 @@ public class AutoRevoke extends BroadcastReceiver {
                 .setData(Uri.parse("straja://revoke/" + id))
                 .putExtra("id", id).putExtra("pkg", pkg).putExtra("label", label)
                 .putExtra("title", title).putExtra("ok", okBody).putExtra("fail", failBody).putExtra("channel", channel);
+        i.putExtra("at", at);
+        store(ctx, id, i);
+        arm(ctx, id, at, i);
+    }
+
+    private static void arm(Context ctx, int id, long at, Intent i) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am != null) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx, id, i));
     }
 
+    // Alarmele se pierd la repornire: programările rămân și în preferințe și se rearmează (sau se execută, dacă au trecut).
+    private static synchronized void store(Context ctx, int id, Intent i) {
+        try {
+            android.content.SharedPreferences p = Watcher.prefs(ctx);
+            JSONObject all = new JSONObject(p.getString("autoRevokes", "{}"));
+            JSONObject o = new JSONObject();
+            for (String k : new String[] {"pkg", "label", "title", "ok", "fail", "channel"}) o.put(k, String.valueOf(i.getStringExtra(k)));
+            o.put("at", i.getLongExtra("at", 0));
+            all.put(String.valueOf(id), o);
+            p.edit().putString("autoRevokes", all.toString()).apply();
+        } catch (Exception ignored) {
+            // fără persistență programarea merge doar până la repornire
+        }
+    }
+
+    private static synchronized void forget(Context ctx, int id) {
+        try {
+            android.content.SharedPreferences p = Watcher.prefs(ctx);
+            JSONObject all = new JSONObject(p.getString("autoRevokes", "{}"));
+            all.remove(String.valueOf(id));
+            p.edit().putString("autoRevokes", all.toString()).apply();
+        } catch (Exception ignored) {
+            // nimic de uitat
+        }
+    }
+
+    /** Apelat la pornirea telefonului, din jobul periodic și când se deschide aplicația. */
+    static void rearm(final Context ctx) {
+        try {
+            JSONObject all = new JSONObject(Watcher.prefs(ctx).getString("autoRevokes", "{}"));
+            Iterator<String> it = all.keys();
+            long now = System.currentTimeMillis();
+            while (it.hasNext()) {
+                String key = it.next();
+                JSONObject o = all.getJSONObject(key);
+                final int id = Integer.parseInt(key);
+                final Intent i = new Intent(ctx, AutoRevoke.class).setAction(ACTION).setData(Uri.parse("straja://revoke/" + id))
+                        .putExtra("id", id).putExtra("pkg", o.optString("pkg")).putExtra("label", o.optString("label"))
+                        .putExtra("title", o.optString("title")).putExtra("ok", o.optString("ok"))
+                        .putExtra("fail", o.optString("fail")).putExtra("channel", o.optString("channel"));
+                long at = o.optLong("at", 0);
+                if (at <= now) {
+                    forget(ctx, id);
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                work(ctx.getApplicationContext(), i);
+                            } catch (Throwable ignored) {
+                                // nu avem cui raporta
+                            }
+                        }
+                    }).start();
+                } else {
+                    i.putExtra("at", at);
+                    arm(ctx, id, at, i);
+                }
+            }
+        } catch (Exception ignored) {
+            // preferințe corupte: nimic de rearmat
+        }
+    }
+
     static void cancel(Context ctx, int id) {
         Intent i = new Intent(ctx, AutoRevoke.class).setAction(ACTION).setData(Uri.parse("straja://revoke/" + id));
+        forget(ctx, id);
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am != null) am.cancel(pending(ctx, id, i));
     }
@@ -66,6 +139,7 @@ public class AutoRevoke extends BroadcastReceiver {
     private static void work(Context ctx, Intent in) {
         String pkg = in.getStringExtra("pkg");
         if (pkg == null) return;
+        forget(ctx, in.getIntExtra("id", 0));
         // într-un proces abia pornit, legătura cu Shizuku sosește după câteva clipe
         long end = SystemClock.elapsedRealtime() + 6000;
         while (!Shiz.running() && SystemClock.elapsedRealtime() < end) SystemClock.sleep(300);

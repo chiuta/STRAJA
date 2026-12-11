@@ -18,6 +18,7 @@ public class WatchJobService extends JobService {
             @Override
             public void run() {
                 try {
+                    AutoRevoke.rearm(app);
                     Watcher.check(app, true);
                 } catch (Throwable ignored) {
                     // nu lăsăm jobul să cadă
