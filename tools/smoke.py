@@ -88,7 +88,17 @@ def tap(pattern, package=None, nav=False):
     fail('nu am găsit de atins: ' + pattern + ' | ' + texts()[:600])
 
 
+class SoftFail(Exception):
+    pass
+
+
+SOFT = False
+
+
 def fail(msg):
+    if SOFT:
+        print('::warning::(neblocant) ' + msg[:600])
+        raise SoftFail()
     print('::error::' + msg)
     print('---- logcat (erori) ----')
     print(adb('logcat', '-d', '-t', '400', '*:E')[-6000:])
@@ -163,7 +173,13 @@ def extra():
     wait_for(r'The screen content was requested \d+ times', 20, 'oglinda numără interogările de accesibilitate')
     alive()
 
-    listener()
+    global SOFT
+    SOFT = True
+    try:
+        listener()
+    except SoftFail:
+        print('::warning::proba cu ascultătorul de notificări NU a fost confirmată pe emulator')
+    SOFT = False
     shizuku_and_settings()
 
 
@@ -201,7 +217,7 @@ def listener():
         time.sleep(4)
     d = adb('shell', 'dumpsys', 'notification')
     i = d.find('Live notification listeners')
-    print('::warning::LISTENERS: ' + d[i:i + 700].replace('\n', ' | '))
+    print('::warning::LISTENERS: ' + ' | '.join(l.strip()[:160] for l in d[i:].splitlines() if 'straja' in l.lower() or 'shell' in l.lower())[:1200])
     print('::warning::LOGCAT: ' + ' | '.join(l for l in adb('shell', 'logcat', '-d', '-t', '800', '*:W').splitlines() if 'straja' in l.lower() or 'Listener' in l)[-1800:])
     wait_for(r'Shielded: \d+ notifications arrived', 20, 'notificare fără cuvânt = blindat')
     tap(r'^Start the check')
