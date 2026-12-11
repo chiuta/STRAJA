@@ -97,3 +97,9 @@ summary { cursor: pointer; font-weight: 600; min-height: 32px; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (max-width: 380px) { .hero { flex-direction: column; text-align: center; } .chans { grid-template-columns: 1fr; } }
+
+.qrwrap { display: flex; justify-content: center; margin: 12px 0; }
+.qr { width: min(240px, 70vw); height: auto; border-radius: 8px; background: #fff; }
+.center { text-align: center; }
+.banner.alert { border-color: var(--high, #c62828); font-weight: 700; }
+.tab { min-width: 0; } .tab span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }

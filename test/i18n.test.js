@@ -7,6 +7,7 @@ const Core = require('../www/core.js');
 const Data = require('../www/data.js');
 
 ['fr', 'it', 'es', 'pt', 'de', 'hu'].forEach((l) => require('../www/i18n.' + l + '.js'));
+require('../www/i18n.plus.js');
 const ro = I18n.dict.ro, en = I18n.dict.en;
 const ph = (s) => (s.match(/\{(\w+)\}/g) || []).sort().join(',');
 
@@ -42,12 +43,12 @@ test('chei dinamice: niveluri, permisiuni, evenimente, filtre, listă de verific
   Core.LEVELS.forEach((l) => need.push('level.' + l));
   Core.PERM_KEYS.concat(Core.DECL_KEYS).forEach((p) => need.push('perm.' + p));
   Core.KIND_KEYS.forEach((k) => need.push('kind.' + k));
-  ['known', 'probable', 'user'].forEach((k) => need.push('badge.ai.' + k));
-  ['all', 'ai', 'notif', 'a11y', 'media'].forEach((f) => need.push('filter.' + f));
+  ['known', 'probable', 'user', 'profile'].forEach((k) => need.push('badge.ai.' + k));
+  ['all', 'ai', 'notif', 'a11y', 'media', 'ime', 'stale'].forEach((f) => need.push('filter.' + f));
   ['android', 'ios', 'web'].forEach((m) => need.push('mode.' + m));
   ['auto', 'dark', 'light'].forEach((m) => need.push('theme.' + m));
-  ['home', 'apps', 'monitor', 'guide', 'settings'].forEach((n) => need.push('nav.' + n));
-  ['notif', 'a11y', 'assistant', 'media'].forEach((c) => need.push('ch.' + c, 'ch.' + c + '.d'));
+  ['home', 'apps', 'monitor', 'proof', 'guide', 'settings'].forEach((n) => need.push('nav.' + n));
+  ['notif', 'a11y', 'assistant', 'media', 'ime'].forEach((c) => need.push('ch.' + c, 'ch.' + c + '.d'));
   Data.CHECKLIST.forEach((i) => need.push('check.' + i.id, 'check.' + i.id + '.d'));
   for (let n = 1; n <= 5; n++) need.push('about.l' + n);
   for (let n = 1; n <= 4; n++) need.push('paths.android.' + n);

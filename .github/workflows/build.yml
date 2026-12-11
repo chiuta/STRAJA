@@ -90,6 +90,30 @@ jobs:
             STRAJA-android.apk
             STRAJA-android.apk.sha256
 
+  # Pornește APK-ul pe un emulator și verifică, pe ecran, că interfața apare și că scanarea merge.
+  smoke:
+    needs: android
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: STRAJA-android
+      - name: Activează KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test de fum pe emulator (Android 15)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: python3 tools/smoke.py STRAJA-android.apk
+
   ios:
     needs: test
     runs-on: macos-latest   # iOS se compilează doar pe macOS (Xcode)
@@ -168,7 +192,7 @@ jobs:
     # Pe tag v*: atașează fișierele. Pe main / rulare manuală: dacă versiunea din package.json
     # nu are încă Release, îl creează singur (etichetă + APK + IPA), fără push local de tag.
     if: github.event_name != 'pull_request'
-    needs: [android, ios]
+    needs: [android, ios, smoke]
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v5

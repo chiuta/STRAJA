@@ -128,6 +128,7 @@ final class Watcher {
             case "a11y": def = "accessibility service"; break;
             case "assistant": def = "default digital assistant"; break;
             case "perm:images": case "perm:video": case "perm:storage": def = "photo/video access"; break;
+            case "ime": def = "keyboard enabled"; break;
             case "perm:sms": def = "SMS access"; break;
             case "perm:calllog": def = "call-log access"; break;
             default: def = kind;

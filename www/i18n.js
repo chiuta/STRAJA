@@ -278,6 +278,12 @@
     if (langs.indexOf(code) < 0) langs.push(code);
   }
 
+  /** Adaugă sau înlocuiește chei într-o limbă deja înregistrată (folosit de i18n.plus.js). */
+  function extend(code, d) {
+    if (!dict[code]) return;
+    Object.keys(d).forEach(function (k) { dict[code][k] = d[k]; });
+  }
+
   function make(lang) {
     return function t(key, vars) {
       var s = (dict[lang] && dict[lang][key]) || dict.en[key] || key;
@@ -286,5 +292,5 @@
     };
   }
 
-  return { dict: dict, names: names, langs: langs, add: add, make: make };
+  return { dict: dict, names: names, langs: langs, add: add, extend: extend, make: make };
 });

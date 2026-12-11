@@ -21,7 +21,7 @@ function boot({ cap, lang = 'ro', pre } = {}) {
   w.addEventListener('error', (e) => errors.push(e.message));
   if (cap) w.Capacitor = cap;
   if (pre) pre(w);
-  for (const f of ['i18n.js', 'i18n.fr.js', 'i18n.it.js', 'i18n.es.js', 'i18n.pt.js', 'i18n.de.js', 'i18n.hu.js', 'data.js', 'core.js', 'app.js']) w.eval(read(f));
+  for (const f of ['i18n.js', 'i18n.fr.js', 'i18n.it.js', 'i18n.es.js', 'i18n.pt.js', 'i18n.de.js', 'i18n.hu.js', 'i18n.plus.js', 'data.js', 'core.js', 'qr.js', 'app.js']) w.eval(read(f));
   return { w, dom, copied, errors, $: (s) => w.document.querySelector(s), $$: (s) => [...w.document.querySelectorAll(s)] };
 }
 const clickAct = (w, act, sel = '') => { const el = w.document.querySelector(`[data-act="${act}"]${sel}`); assert.ok(el, 'lipsește butonul ' + act + sel); el.click(); };
@@ -55,7 +55,7 @@ function androidMock() {
 test('browser (demo): fiecare filă se randează fără erori și are conținut', async () => {
   const b = boot();
   await tick();
-  for (const tab of ['home', 'apps', 'monitor', 'guide', 'settings']) {
+  for (const tab of ['home', 'apps', 'monitor', 'proof', 'guide', 'settings']) {
     clickAct(b.w, 'tab', `[data-v="${tab}"]`);
     assert.ok(b.$('#view').textContent.length > 80, tab + ' gol');
     assert.ok(b.$('h1'), tab + ' fără titlu');
@@ -197,7 +197,7 @@ test('toate cele 8 limbi se randează și se detectează din limba telefonului',
   for (const l of ['en', 'ro', 'fr', 'it', 'es', 'pt', 'de', 'hu']) {
     const b = boot({ lang: l + '-XX' }); await tick();
     assert.equal(b.w.document.documentElement.lang, l, 'limba detectată ' + l);
-    for (const tab of ['home', 'apps', 'monitor', 'guide', 'settings']) { clickAct(b.w, 'tab', `[data-v="${tab}"]`); assert.ok(b.$('#view').textContent.length > 80); }
+    for (const tab of ['home', 'apps', 'monitor', 'proof', 'guide', 'settings']) { clickAct(b.w, 'tab', `[data-v="${tab}"]`); assert.ok(b.$('#view').textContent.length > 80); }
     assert.deepEqual(b.errors, [], l);
     assert.equal(b.$$('#lg option').length, 8);
   }

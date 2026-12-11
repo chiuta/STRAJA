@@ -9,11 +9,13 @@
   var W = {
     notif: 3, a11y: 3, reads: 2, assistant: 4,
     images: 2, video: 1, storage: 2, selected: 0.5,
-    sms: 3, calllog: 2, contacts: 1, mic: 1, allfiles: 2, overlay: 1
+    sms: 3, calllog: 2, contacts: 1, mic: 1, allfiles: 2, overlay: 1,
+    ime: 2, imeActive: 1
   };
+  var STALE_FACTOR = 1.25;
   var PERM_KEYS = ['images', 'video', 'selected', 'storage', 'sms', 'contacts', 'calllog', 'mic'];
   var DECL_KEYS = ['allfiles', 'overlay'];
-  var KIND_KEYS = ['notif', 'a11y', 'assistant', 'perm_images', 'perm_video', 'perm_storage', 'perm_sms', 'perm_calllog'];
+  var KIND_KEYS = ['notif', 'a11y', 'assistant', 'ime', 'perm_images', 'perm_video', 'perm_storage', 'perm_sms', 'perm_calllog'];
   var LEVELS = ['low', 'medium', 'high'];
 
   var PROBABLE_PKG = /(^|[._-])(ai|gpt|llm|agent|assistant|copilot|gemini|claude|grok|chatbot|bard|llama|mistral|deepseek|perplexity)([._-]|$)/i;
@@ -21,11 +23,23 @@
 
   function round1(x) { return Math.round(x * 10) / 10; }
 
-  /** 'known' | 'probable' | 'user' | null */
+  /**
+   * Portret-robot: o aplicație care nu e de sistem, are acces la rețea și cel puțin două moduri
+   * de a vedea conținutul (notificări, citirea ecranului, rol de asistent, captură de ecran)
+   * se comportă ca un agent, indiferent cum se numește.
+   */
+  function agentProfile(app) {
+    if (!app || app.system || !app.net) return false;
+    var sees = (app.notif ? 1 : 0) + (app.readsScreen ? 1 : 0) + (app.assistant ? 1 : 0) + (app.projection ? 1 : 0);
+    return sees >= 2;
+  }
+
+  /** 'known' | 'probable' | 'user' | 'profile' | null */
   function detectAi(app, known, userAi) {
     if (userAi && userAi.indexOf(app.pkg) >= 0) return 'user';
     if (known && Object.prototype.hasOwnProperty.call(known, app.pkg)) return 'known';
     if (PROBABLE_PKG.test(app.pkg || '') || PROBABLE_LABEL.test(app.label || '')) return 'probable';
+    if (agentProfile(app)) return 'profile';
     return null;
   }
 
@@ -35,7 +49,7 @@
    * - permisiunile obișnuite (foto, SMS...) contează deplin doar pentru agenții AI;
    * - aplicațiile de sistem și cele acceptate de utilizator cântăresc mai puțin.
    */
-  function appRisk(app, aiKind, trusted) {
+  function appRisk(app, aiKind, trusted, stale) {
     var s = 0, reasons = [], isAi = !!aiKind, i, k;
     if (app.notif) { s += W.notif; reasons.push('notif'); }
     if (app.a11y) {
@@ -43,6 +57,8 @@
       if (app.readsScreen) { s += W.reads; reasons.push('reads'); }
     }
     if (app.assistant) { s += W.assistant; reasons.push('assistant'); }
+    // tastatura vede tot ce se tastează; cea activă cântărește mai mult
+    if (app.ime) { s += W.ime + (app.imeActive ? W.imeActive : 0); reasons.push('ime'); }
     var permScale = isAi ? 1 : 0.2;
     var perms = app.perms || [], declared = app.declared || [];
     for (i = 0; i < PERM_KEYS.length; i++) {
@@ -56,6 +72,7 @@
     if (app.system && !app.assistant) s *= 0.4;
     if (isAi) s *= 1.5;
     if (trusted) s *= 0.3;
+    if (stale && !trusted) s *= STALE_FACTOR;
     return { score: Math.min(10, round1(s)), reasons: reasons };
   }
 
@@ -63,13 +80,15 @@
 
   /** apps: obiecte decorate {…app, ai, risk:{score}} */
   function deviceRisk(apps) {
-    var raw = 0, c = { notif: 0, a11y: 0, reads: 0, assistant: 0, media: 0, sms: 0, ai: 0 };
+    var raw = 0, c = { notif: 0, a11y: 0, reads: 0, assistant: 0, media: 0, sms: 0, ai: 0, ime: 0, stale: 0 };
     apps.forEach(function (a) {
       raw += a.risk.score;
       if (a.notif) c.notif++;
       if (a.a11y) c.a11y++;
       if (a.readsScreen) c.reads++;
       if (a.assistant) c.assistant++;
+      if (a.ime && !a.system) c.ime++;
+      if (a.stale) c.stale++;
       var p = a.perms || [];
       // foto/SMS contează în tablou doar pentru agenți AI (aplicațiile de galerie sau SMS au acces firesc)
       var med = p.indexOf('images') >= 0 || p.indexOf('video') >= 0 || p.indexOf('storage') >= 0 || p.indexOf('selected') >= 0;
@@ -98,6 +117,38 @@
     });
   }
 
+  /** Are aplicația un acces care merită revizuit periodic? */
+  function sensitive(app) {
+    return !!(app.notif || app.a11y || app.assistant || (app.ime && !app.system));
+  }
+
+  /** Câte zile au trecut de la ultima revizuire (sau de când STRAJA a văzut prima dată accesul). */
+  function staleInfo(pkg, reviewed, firstSeen, now, termDays) {
+    var ref = (reviewed && reviewed[pkg]) || (firstSeen && firstSeen[pkg]) || 0;
+    if (!ref) return { days: 0, stale: false, reviewed: false };
+    var days = Math.max(0, Math.floor((now - ref) / 86400000));
+    return { days: days, stale: days >= termDays, reviewed: !!(reviewed && reviewed[pkg]) };
+  }
+
+  /** Eticheta unui motiv de risc: cheia de traducere. */
+  function reasonKey(r) {
+    if (r === 'reads') return 'badge.reads';
+    if (PERM_KEYS.indexOf(r) >= 0 || DECL_KEYS.indexOf(r) >= 0) return 'perm.' + r;
+    return 'ch.' + r;
+  }
+
+  /** Rezumatul scurt, în ASCII, pus în codul QR (Straja reciprocă). Nu conține nume de aplicații. */
+  function shareSummary(d, ts) {
+    var c = d.counts;
+    return 'STRAJA v1 ' + new Date(ts || Date.now()).toISOString().slice(0, 10) + ' risk=' + d.risk + '/100' +
+      ' notif=' + c.notif + ' a11y=' + c.a11y + ' screen=' + c.reads + ' ai=' + c.ai + ' kbd=' + c.ime;
+  }
+
+  function parseShare(text) {
+    var m = /^STRAJA v1 (\d{4}-\d{2}-\d{2}) risk=(\d+)\/100 notif=(\d+) a11y=(\d+) screen=(\d+) ai=(\d+) kbd=(\d+)$/.exec(String(text || '').trim());
+    return m ? { date: m[1], risk: +m[2], notif: +m[3], a11y: +m[4], reads: +m[5], ai: +m[6], ime: +m[7] } : null;
+  }
+
   function eventKindKey(kind) { return String(kind).replace(':', '_'); }
 
   /** Raportul text (copiat în clipboard); `t` = funcția de traducere. */
@@ -108,10 +159,11 @@
     L.push(t('ch.notif') + ': ' + d.counts.notif + ' | ' + t('ch.a11y') + ': ' + d.counts.a11y +
       ' (' + d.counts.reads + ') | ' + t('ch.assistant') + ': ' + d.counts.assistant +
       ' | AI: ' + d.counts.ai);
+    if (d.counts.ime) L.push(t('ch.ime') + ': ' + d.counts.ime);
     L.push('');
     ctx.apps.filter(function (a) { return a.risk.score > 0; }).slice(0, 30).forEach(function (a) {
       var tags = a.risk.reasons.map(function (r) {
-        return t((r === 'reads' ? 'badge.reads' : (W[r] !== undefined && PERM_KEYS.concat(DECL_KEYS).indexOf(r) >= 0 ? 'perm.' + r : 'kind.' + r)));
+        return t(r === 'reads' || PERM_KEYS.concat(DECL_KEYS).indexOf(r) >= 0 ? reasonKey(r) : 'kind.' + r);
       });
       L.push('- ' + a.label + ' (' + a.pkg + ') ' + a.risk.score + '/10: ' + tags.join(', '));
     });
@@ -120,7 +172,8 @@
 
   return {
     W: W, PERM_KEYS: PERM_KEYS, DECL_KEYS: DECL_KEYS, KIND_KEYS: KIND_KEYS, LEVELS: LEVELS,
-    detectAi: detectAi, appRisk: appRisk, levelOf: levelOf, deviceRisk: deviceRisk,
+    detectAi: detectAi, agentProfile: agentProfile, appRisk: appRisk, sensitive: sensitive, staleInfo: staleInfo,
+    reasonKey: reasonKey, shareSummary: shareSummary, parseShare: parseShare, STALE_FACTOR: STALE_FACTOR, levelOf: levelOf, deviceRisk: deviceRisk,
     applicable: applicable, progress: progress, sortApps: sortApps,
     eventKindKey: eventKindKey, buildReport: buildReport
   };

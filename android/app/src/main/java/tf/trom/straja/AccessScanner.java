@@ -10,6 +10,8 @@ import android.content.pm.ResolveInfo;
 import android.os.Build;
 import android.provider.Settings;
 import android.view.accessibility.AccessibilityManager;
+import android.view.inputmethod.InputMethodInfo;
+import android.view.inputmethod.InputMethodManager;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,11 +37,20 @@ final class AccessScanner {
         boolean a11y;
         boolean readsScreen;
         boolean assistant;
+        /** tastatură activată în sistem / tastatura folosită acum */
+        boolean ime;
+        boolean imeActive;
+        /** cere acces la rețea / poate porni captura de ecran (pentru portretul-robot) */
+        boolean net;
+        boolean projection;
+        /** componentele exacte (necesare pentru retragerea prin Shizuku) */
+        final Set<String> notifComponents = new LinkedHashSet<>();
+        final Set<String> a11yComponents = new LinkedHashSet<>();
         final Set<String> perms = new LinkedHashSet<>();
         final Set<String> declared = new LinkedHashSet<>();
 
         boolean hasSignal() {
-            return notif || a11y || assistant || !perms.isEmpty() || !declared.isEmpty();
+            return notif || a11y || assistant || ime || !perms.isEmpty() || !declared.isEmpty();
         }
     }
 
@@ -71,8 +82,11 @@ final class AccessScanner {
 
     static Result scan(Context ctx) {
         PackageManager pm = ctx.getPackageManager();
-        Set<String> notif = notificationListeners(ctx);
-        Map<String, Boolean> a11y = accessibility(ctx);
+        Map<String, Set<String>> notif = notificationListeners(ctx);
+        Map<String, Set<String>> a11yCmp = new HashMap<>();
+        Map<String, Boolean> a11y = accessibility(ctx, a11yCmp);
+        Set<String> imes = keyboards(ctx);
+        String activeIme = activeKeyboard(ctx);
         Result r = new Result();
         r.assistantPkg = assistantPackage(ctx);
         String self = ctx.getPackageName();
@@ -82,7 +96,11 @@ final class AccessScanner {
             App a = new App();
             a.pkg = ai.packageName;
             a.system = (ai.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
-            a.notif = notif.contains(a.pkg);
+            a.notif = notif.containsKey(a.pkg);
+            if (a.notif) a.notifComponents.addAll(notif.get(a.pkg));
+            if (a11yCmp.containsKey(a.pkg)) a.a11yComponents.addAll(a11yCmp.get(a.pkg));
+            a.ime = imes.contains(a.pkg);
+            a.imeActive = a.pkg.equals(activeIme);
             Boolean reads = a11y.get(a.pkg);
             a.a11y = reads != null;
             a.readsScreen = reads != null && reads;
@@ -107,6 +125,7 @@ final class AccessScanner {
             if (a.notif) s.add(a.pkg + "|notif");
             if (a.a11y) s.add(a.pkg + "|a11y");
             if (a.assistant) s.add(a.pkg + "|assistant");
+            if (a.ime && !a.system) s.add(a.pkg + "|ime");
             for (String p : a.perms) {
                 if (p.equals("images") || p.equals("video") || p.equals("storage") || p.equals("sms")
                         || p.equals("calllog")) {
@@ -125,14 +144,18 @@ final class AccessScanner {
 
     // ------------------------------------------------------------------ surse
 
-    private static Set<String> notificationListeners(Context ctx) {
-        Set<String> out = new LinkedHashSet<>();
+    /** pachet -> componentele ascultătorilor de notificări activi */
+    private static Map<String, Set<String>> notificationListeners(Context ctx) {
+        Map<String, Set<String>> out = new HashMap<>();
         try {
             String flat = Settings.Secure.getString(ctx.getContentResolver(), "enabled_notification_listeners");
             if (flat == null || flat.isEmpty()) return out;
             for (String part : flat.split(":")) {
                 ComponentName cn = ComponentName.unflattenFromString(part);
-                if (cn != null) out.add(cn.getPackageName());
+                if (cn == null) continue;
+                Set<String> set = out.get(cn.getPackageName());
+                if (set == null) { set = new LinkedHashSet<>(); out.put(cn.getPackageName(), set); }
+                set.add(cn.flattenToString());
             }
         } catch (Exception ignored) {
             // setarea poate fi indisponibilă pe unele ROM-uri; raportăm "niciun acces" fără a bloca scanarea
@@ -141,7 +164,7 @@ final class AccessScanner {
     }
 
     /** pachet -> true dacă serviciul poate citi conținutul ferestrelor (adică tot ce e pe ecran). */
-    private static Map<String, Boolean> accessibility(Context ctx) {
+    private static Map<String, Boolean> accessibility(Context ctx, Map<String, Set<String>> components) {
         Map<String, Boolean> out = new HashMap<>();
         try {
             AccessibilityManager am = (AccessibilityManager) ctx.getSystemService(Context.ACCESSIBILITY_SERVICE);
@@ -157,11 +180,42 @@ final class AccessScanner {
                 String pkg = ri.serviceInfo.packageName;
                 Boolean prev = out.get(pkg);
                 out.put(pkg, (prev != null && prev) || reads);
+                Set<String> set = components.get(pkg);
+                if (set == null) { set = new LinkedHashSet<>(); components.put(pkg, set); }
+                set.add(new ComponentName(pkg, ri.serviceInfo.name).flattenToString());
             }
         } catch (Exception ignored) {
             // idem
         }
         return out;
+    }
+
+    /** Pachetele tastaturilor activate (o tastatură vede tot ce se tastează). */
+    private static Set<String> keyboards(Context ctx) {
+        Set<String> out = new LinkedHashSet<>();
+        try {
+            InputMethodManager imm = (InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm == null) return out;
+            List<InputMethodInfo> list = imm.getEnabledInputMethodList();
+            if (list == null) return out;
+            for (InputMethodInfo info : list) {
+                if (info != null && info.getPackageName() != null) out.add(info.getPackageName());
+            }
+        } catch (Exception ignored) {
+            // lista poate fi restricționată pe unele versiuni; raportăm "nicio tastatură"
+        }
+        return out;
+    }
+
+    private static String activeKeyboard(Context ctx) {
+        try {
+            String v = Settings.Secure.getString(ctx.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
+            if (v == null || v.isEmpty()) return null;
+            ComponentName cn = ComponentName.unflattenFromString(v);
+            return cn == null ? null : cn.getPackageName();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static String assistantPackage(Context ctx) {
@@ -186,6 +240,8 @@ final class AccessScanner {
         int[] flags = pi.requestedPermissionsFlags;
         for (int i = 0; i < req.length; i++) {
             String p = req[i];
+            if ("android.permission.INTERNET".equals(p)) a.net = true;
+            if ("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION".equals(p)) a.projection = true;
             boolean granted = flags != null && i < flags.length
                     && (flags[i] & PackageInfo.REQUESTED_PERMISSION_GRANTED) != 0;
             String rt = RUNTIME.get(p);

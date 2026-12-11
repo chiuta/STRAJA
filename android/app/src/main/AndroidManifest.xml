@@ -46,6 +46,9 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- Alerte la acces nou și remindere. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Martorul de captură: sistemul anunță când ecranul STRAJA e capturat (Android 14+) sau înregistrat (Android 15+). -->
+    <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
+    <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
     <!-- Monitorizarea rămâne activă după repornirea telefonului. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>

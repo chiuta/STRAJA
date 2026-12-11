@@ -43,6 +43,10 @@ public class StrajaPlugin extends Plugin {
                 o.put("a11y", a.a11y);
                 o.put("readsScreen", a.readsScreen);
                 o.put("assistant", a.assistant);
+                o.put("ime", a.ime);
+                o.put("imeActive", a.imeActive);
+                o.put("net", a.net);
+                o.put("projection", a.projection);
                 JSArray perms = new JSArray();
                 for (String p : a.perms) perms.put(p);
                 o.put("perms", perms);
@@ -75,6 +79,15 @@ public class StrajaPlugin extends Plugin {
                 break;
             case "assistant":
                 i = new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS);
+                break;
+            case "keyboard":
+                i = new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);
+                break;
+            case "users":
+                i = new Intent("android.settings.USER_SETTINGS");
+                break;
+            case "privatespace":
+                i = new Intent("android.settings.PRIVATE_SPACE_SETTINGS");
                 break;
             case "privacy":
                 i = new Intent(Settings.ACTION_PRIVACY_SETTINGS);
@@ -171,6 +184,109 @@ public class StrajaPlugin extends Plugin {
     public void acceptBaseline(PluginCall call) {
         Watcher.saveBaseline(getContext());
         call.resolve();
+    }
+
+    // ---- martorul de captură: Android anunță aplicația când propriul ecran e capturat (14+) sau înregistrat (15+) ----
+
+    private Object shotCallback;
+    private Object recCallback;
+    private volatile boolean recording;
+
+    @Override
+    protected void handleOnStart() {
+        super.handleOnStart();
+        try {
+            if (Build.VERSION.SDK_INT >= 34 && shotCallback == null) shotCallback = Capture34.register(this);
+            if (Build.VERSION.SDK_INT >= 35 && recCallback == null) recCallback = Capture35.register(this);
+        } catch (Throwable ignored) {
+            // permisiune refuzată de producător sau API indisponibil: martorul rămâne inactiv
+        }
+    }
+
+    @Override
+    protected void handleOnStop() {
+        try {
+            if (Build.VERSION.SDK_INT >= 34 && shotCallback != null) Capture34.unregister(this, shotCallback);
+            if (Build.VERSION.SDK_INT >= 35 && recCallback != null) Capture35.unregister(this, recCallback);
+        } catch (Throwable ignored) {
+            // nimic de anulat
+        }
+        shotCallback = null;
+        recCallback = null;
+        super.handleOnStop();
+    }
+
+    void onShot() {
+        android.content.SharedPreferences p = Watcher.prefs(getContext());
+        int n = p.getInt("shots", 0) + 1;
+        long now = System.currentTimeMillis();
+        p.edit().putInt("shots", n).putLong("shotLast", now).apply();
+        JSObject o = new JSObject();
+        o.put("kind", "shot");
+        o.put("shots", n);
+        o.put("t", now);
+        notifyListeners("capture", o);
+    }
+
+    void onRecording(boolean on) {
+        recording = on;
+        JSObject o = new JSObject();
+        o.put("kind", "rec");
+        o.put("on", on);
+        o.put("t", System.currentTimeMillis());
+        notifyListeners("capture", o);
+    }
+
+    @PluginMethod
+    public void captureStatus(PluginCall call) {
+        android.content.SharedPreferences p = Watcher.prefs(getContext());
+        JSObject o = new JSObject();
+        o.put("shot", Build.VERSION.SDK_INT >= 34);
+        o.put("rec", Build.VERSION.SDK_INT >= 35);
+        o.put("recording", recording);
+        o.put("shots", p.getInt("shots", 0));
+        o.put("last", p.getLong("shotLast", 0));
+        call.resolve(o);
+    }
+
+    @androidx.annotation.RequiresApi(34)
+    private static final class Capture34 {
+        static Object register(final StrajaPlugin plugin) {
+            android.app.Activity.ScreenCaptureCallback cb = new android.app.Activity.ScreenCaptureCallback() {
+                @Override
+                public void onScreenCaptured() {
+                    plugin.onShot();
+                }
+            };
+            plugin.getActivity().registerScreenCaptureCallback(plugin.getContext().getMainExecutor(), cb);
+            return cb;
+        }
+
+        static void unregister(StrajaPlugin plugin, Object cb) {
+            plugin.getActivity().unregisterScreenCaptureCallback((android.app.Activity.ScreenCaptureCallback) cb);
+        }
+    }
+
+    @androidx.annotation.RequiresApi(35)
+    private static final class Capture35 {
+        static Object register(final StrajaPlugin plugin) {
+            java.util.function.Consumer<Integer> cb = new java.util.function.Consumer<Integer>() {
+                @Override
+                public void accept(Integer state) {
+                    plugin.onRecording(state != null && state == WindowManager.SCREEN_RECORDING_STATE_VISIBLE);
+                }
+            };
+            int state = plugin.getActivity().getWindowManager()
+                    .addScreenRecordingCallback(plugin.getContext().getMainExecutor(), cb);
+            plugin.recording = state == WindowManager.SCREEN_RECORDING_STATE_VISIBLE;
+            return cb;
+        }
+
+        @SuppressWarnings("unchecked")
+        static void unregister(StrajaPlugin plugin, Object cb) {
+            plugin.getActivity().getWindowManager()
+                    .removeScreenRecordingCallback((java.util.function.Consumer<Integer>) cb);
+        }
     }
 
     // ---- ecranul propriu: împiedică capturile și citirea lui de către asistenți/agenți ----

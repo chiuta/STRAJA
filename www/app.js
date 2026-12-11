@@ -2,8 +2,8 @@
 (function () {
   'use strict';
 
-  var Core = window.StrajaCore, Data = window.StrajaData, I18n = window.StrajaI18n;
-  var VERSION = '1.0.1';
+  var Core = window.StrajaCore, Data = window.StrajaData, I18n = window.StrajaI18n, QR = window.StrajaQR;
+  var VERSION = '1.1.0';
   var cap = window.Capacitor || null;
   var platform = cap && cap.getPlatform ? cap.getPlatform() : 'web';
   var isNative = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -23,9 +23,9 @@
 
   // ---------------------------------------------------------------- stare
   var KEY = 'straja.v1';
-  var DEFAULTS = { lang: null, theme: 'auto', done: {}, userAi: [], trusted: [], scan: null, weekly: false, temps: [], registry: [], watchMin: 30 };
+  var DEFAULTS = { lang: null, theme: 'auto', done: {}, userAi: [], trusted: [], scan: null, weekly: false, temps: [], registry: [], watchMin: 30, reviewed: {}, firstSeen: {}, termDays: 90 };
   var S = load();
-  var ui = { tab: 'home', filter: 'all', q: '', tempFor: null, events: [], watching: false, secure: true, busy: false, lastAuto: 0 };
+  var ui = { tab: 'home', filter: 'all', q: '', tempFor: null, events: [], watching: false, secure: true, busy: false, lastAuto: 0, capture: { shot: false, rec: false, recording: false, shots: 0, last: 0 } };
 
   function load() {
     var s = {};
@@ -58,21 +58,24 @@
   // ---------------------------------------------------------------- date derivate
   function apps() {
     if (!S.scan) return [];
+    var now = Date.now();
     return S.scan.apps.map(function (a) {
       var ai = Core.detectAi(a, Data.KNOWN_AI, S.userAi);
       var trusted = S.trusted.indexOf(a.pkg) >= 0;
-      return Object.assign({}, a, { ai: ai, trusted: trusted, risk: Core.appRisk(a, ai, trusted) });
+      var st = Core.sensitive(a) ? Core.staleInfo(a.pkg, S.reviewed, S.firstSeen, now, S.termDays) : { days: 0, stale: false, reviewed: false };
+      return Object.assign({}, a, { ai: ai, trusted: trusted, stale: st.stale && !trusted, age: st, risk: Core.appRisk(a, ai, trusted, st.stale) });
     });
   }
   // Aplicațiile obișnuite cu doar câteva permisiuni nu apar: lista ar deveni zgomot.
   function relevant(list) {
-    return list.filter(function (a) { return a.ai || a.notif || a.a11y || a.assistant || a.risk.score >= 1.5; });
+    return list.filter(function (a) { return a.ai || a.notif || a.a11y || a.assistant || (a.ime && !a.system) || a.risk.score >= 1.5; });
   }
   function mediaOf(a) { return (a.perms || []).some(function (p) { return ['images', 'video', 'storage', 'selected', 'sms'].indexOf(p) >= 0; }); }
   function primary(a) {
     if (a.assistant) return { target: 'assistant', key: 'act.revoke.assistant' };
     if (a.a11y) return { target: 'accessibility', key: 'act.revoke.a11y' };
     if (a.notif) return { target: 'notifications', key: 'act.revoke.notif' };
+    if (a.ime) return { target: 'keyboard', key: 'act.revoke.ime' };
     return { target: 'app', key: 'act.app' };
   }
 
@@ -81,10 +84,11 @@
     home: '<path d="M12 2 4 5.2v6c0 5 3.4 9.5 8 10.8 4.6-1.3 8-5.8 8-10.8v-6z"/>',
     apps: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     monitor: '<circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>',
+    proof: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
     guide: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>'
   };
-  var TABS = ['home', 'apps', 'monitor', 'guide', 'settings'];
+  var TABS = ['home', 'apps', 'monitor', 'proof', 'guide', 'settings'];
 
   function renderNav() {
     $('tabs').innerHTML = TABS.map(function (k) {
@@ -137,7 +141,7 @@
     var assistantName = S.scan.assistantPkg ? (nameOf(S.scan.assistantPkg, list) || S.scan.assistantPkg) : t('ch.none');
     var chans =
       chan('ch.notif', d.counts.notif) + chan('ch.a11y', d.counts.a11y + (d.counts.reads ? ' (' + d.counts.reads + ')' : '')) +
-      chan('ch.assistant', esc(assistantName), true) + chan('ch.media', d.counts.media);
+      chan('ch.assistant', esc(assistantName), true) + chan('ch.media', d.counts.media) + chan('ch.ime', d.counts.ime);
     var top = rel.filter(function (a) { return a.risk.score >= 2; }).slice(0, 3).map(function (a) {
       var p = primary(a);
       return '<li class="row"><div><strong>' + esc(a.label) + '</strong><span class="muted small">' + esc(reasonText(a)) + '</span></div>' +
@@ -147,6 +151,7 @@
       '<section class="card hero"><div class="gwrap">' + gauge(d.risk, d.level) + '</div><div><h2 class="lvl ' + d.level + '">' + esc(t('level.' + d.level)) + '</h2>' +
       '<p>' + esc(summary) + '</p><p class="muted small">' + esc(t('home.lastscan', { when: fmtTime(S.scan.ts) })) + '</p>' + scanBtn + '</div></section>' +
       '<section class="card"><h2>' + esc(t('home.channels')) + '</h2><div class="chans">' + chans + '</div></section>' +
+      (d.counts.stale ? '<p class="banner" role="note">' + esc(t('home.stale', { n: d.counts.stale })) + ' <button type="button" class="btn small" data-act="show-stale">' + esc(t('filter.stale')) + '</button></p>' : '') +
       (top ? '<section class="card"><h2>' + esc(t('home.top')) + '</h2><ul class="list">' + top + '</ul></section>' : '') +
       hygieneBlock() + whyCard();
   }
@@ -159,11 +164,7 @@
     return Data.KNOWN_AI[pkg] || null;
   }
   function reasonText(a) {
-    return a.risk.reasons.map(function (r) {
-      if (r === 'reads') return t('badge.reads');
-      if (Core.PERM_KEYS.indexOf(r) >= 0 || Core.DECL_KEYS.indexOf(r) >= 0) return t('perm.' + r);
-      return t('ch.' + (r === 'notif' ? 'notif' : r === 'a11y' ? 'a11y' : 'assistant'));
-    }).join(' · ');
+    return a.risk.reasons.map(function (r) { return t(Core.reasonKey(r)); }).join(' · ');
   }
   function demo() { return !isNative; }
 
@@ -174,15 +175,19 @@
     if (a.system) b.push('<span class="chip">' + esc(t('badge.system')) + '</span>');
     if (a.trusted) b.push('<span class="chip ok">' + esc(t('badge.trusted')) + '</span>');
     if (a.readsScreen) b.push('<span class="chip warn">' + esc(t('badge.reads')) + '</span>');
+    if (a.imeActive) b.push('<span class="chip warn">' + esc(t('badge.ime.active')) + '</span>');
+    if (a.stale) b.push('<span class="chip warn">' + esc(t('badge.stale', { n: a.age.days })) + '</span>');
+    else if (a.age && a.age.reviewed) b.push('<span class="chip ok">' + esc(t('badge.reviewed', { n: a.age.days })) + '</span>');
     var tags = a.risk.reasons.filter(function (r) { return r !== 'reads'; }).map(function (r) {
-      var txt = (Core.PERM_KEYS.indexOf(r) >= 0 || Core.DECL_KEYS.indexOf(r) >= 0) ? t('perm.' + r) : t('ch.' + (r === 'notif' ? 'notif' : r === 'a11y' ? 'a11y' : 'assistant'));
-      return '<span class="chip soft">' + esc(txt) + '</span>';
+      return '<span class="chip soft">' + esc(t(Core.reasonKey(r))) + '</span>';
     }).join('');
     var acts = '';
     if (a.notif) acts += btn('open', t('act.revoke.notif'), { target: 'notifications', pkg: a.pkg });
     if (a.a11y) acts += btn('open', t('act.revoke.a11y'), { target: 'accessibility', pkg: a.pkg });
     if (a.assistant) acts += btn('open', t('act.revoke.assistant'), { target: 'assistant', pkg: a.pkg });
+    if (a.ime) acts += btn('open', t('act.revoke.ime'), { target: 'keyboard', pkg: a.pkg });
     acts += btn('open', t('act.app'), { target: 'app', pkg: a.pkg });
+    if (Core.sensitive(a)) acts += btn('review', t('act.review'), { pkg: a.pkg });
     acts += btn('temp-open', t('act.temp'), { pkg: a.pkg });
     acts += btn('mark-ai', a.ai === 'user' ? t('act.unmarkai') : t('act.markai'), { pkg: a.pkg });
     acts += btn('trust', a.trusted ? t('act.untrust') : t('act.trust'), { pkg: a.pkg });
@@ -209,6 +214,8 @@
       if (ui.filter === 'notif') return a.notif;
       if (ui.filter === 'a11y') return a.a11y;
       if (ui.filter === 'media') return mediaOf(a);
+      if (ui.filter === 'ime') return !!a.ime;
+      if (ui.filter === 'stale') return !!a.stale;
       return true;
     });
   }
@@ -219,7 +226,7 @@
   }
   function viewApps() {
     if (isIos) return viewRegistry();
-    var chips = ['all', 'ai', 'notif', 'a11y', 'media'].map(function (f) {
+    var chips = ['all', 'ai', 'notif', 'a11y', 'media', 'ime', 'stale'].map(function (f) {
       return '<button type="button" class="pill' + (ui.filter === f ? ' on' : '') + '" data-act="filter" data-v="' + f + '" aria-pressed="' + (ui.filter === f) + '">' + esc(t('filter.' + f)) + '</button>';
     }).join('');
     return header() + '<section class="card"><h2>' + esc(t('apps.title')) + '</h2>' +
@@ -267,6 +274,37 @@
       (ui.events.length ? btn('clear-events', t('monitor.clear'), {}) : '') + '</section>';
   }
 
+  // ---- dovezi
+  function captureCard() {
+    var c = ui.capture, body;
+    if (!isAndroid) body = '<p class="muted">' + esc(t('capture.na')) + '</p>';
+    else if (!c.shot && !c.rec) body = '<p class="banner">' + esc(t('capture.na')) + '</p>';
+    else {
+      body = (c.recording ? '<p class="banner alert" role="alert">' + esc(t('capture.rec')) + '</p>' : '') +
+        '<p>' + esc(c.shots ? t('capture.shots', { n: c.shots, when: fmtTime(c.last) }) : t('capture.idle')) + '</p>';
+    }
+    return '<section class="card" id="capture"><h2>' + esc(t('capture.title')) + '</h2><p>' + esc(t('capture.desc')) + '</p>' + body +
+      '<p class="muted small">' + esc(t('capture.note')) + '</p></section>';
+  }
+  function shareCard() {
+    var body;
+    if (!S.scan) body = '<p class="muted">' + esc(t('share.needscan')) + '</p>';
+    else {
+      var d = Core.deviceRisk(apps()), txt = Core.shareSummary(d, S.scan.ts), c = d.counts, qr = '';
+      try { qr = QR ? QR.svg(txt, t('share.title')) : ''; } catch (e) { qr = ''; }
+      body = '<div class="qrwrap">' + qr + '</div>' +
+        '<p class="center"><strong>' + esc(t('share.line', { risk: d.risk, notif: c.notif, reads: c.reads, ai: c.ai, ime: c.ime })) + '</strong></p>' +
+        '<p class="muted small center">' + esc(t('home.lastscan', { when: fmtTime(S.scan.ts) })) + '</p>' +
+        '<div class="acts">' + btn('share-copy', t('share.copy'), {}) + '</div>';
+    }
+    return '<section class="card" id="share"><h2>' + esc(t('share.title')) + '</h2><p>' + esc(t('share.desc')) + '</p>' + body +
+      '<p class="muted small">' + esc(t('share.note')) + '</p></section>';
+  }
+  function viewProof() {
+    return header() + '<section class="card soft"><h2>' + esc(t('proof.title')) + '</h2><p>' + esc(t('proof.intro')) + '</p></section>' +
+      captureCard() + shareCard();
+  }
+
   // ---- ghid
   function viewGuide() {
     var items = Data.CHECKLIST.filter(function (i) { return Core.applicable(i, guidePlatform); }).map(function (i) {
@@ -296,6 +334,9 @@
     return header() + '<section class="card"><h2>' + esc(t('settings.title')) + '</h2>' +
       '<label class="lbl" for="lg">' + esc(t('settings.lang')) + '</label><select id="lg" class="inp" data-chg="lang">' + langs + '</select>' +
       '<label class="lbl" for="th">' + esc(t('settings.theme')) + '</label><select id="th" class="inp" data-chg="theme">' + themes + '</select>' +
+      '<label class="lbl" for="tm">' + esc(t('settings.term')) + '</label><select id="tm" class="inp" data-chg="term">' +
+      Data.TERM_DAYS.map(function (n) { return '<option value="' + n + '"' + (S.termDays === n ? ' selected' : '') + '>' + esc(t('term.days', { n: n })) + '</option>'; }).join('') +
+      '</select><p class="muted small">' + esc(t('settings.term.d')) + '</p>' +
       (isAndroid ? '<label class="switch"><input type="checkbox" data-chg="secure"' + (ui.secure ? ' checked' : '') + '><span>' + esc(t('settings.secure')) + '</span></label><p class="muted small">' + esc(t('settings.secure.d')) + '</p>' : '') +
       '<div class="acts">' + (S.scan ? btn('export', t('settings.export'), {}) : '') + btn('reset', t('settings.reset'), {}, 'btn small danger') + '</div></section>' +
       '<section class="card"><h2>' + esc(t('about.title')) + '</h2><p>' + esc(t('about.privacy')) + '</p><h3>' + esc(t('about.limits.title')) + '</h3><ul class="plain">' + limits + '</ul>' +
@@ -305,7 +346,7 @@
   function render() {
     document.documentElement.lang = lang();
     document.documentElement.setAttribute('data-theme', S.theme === 'auto' ? '' : S.theme);
-    var v = { home: viewHome, apps: viewApps, monitor: viewMonitor, guide: viewGuide, settings: viewSettings }[ui.tab]();
+    var v = { home: viewHome, apps: viewApps, monitor: viewMonitor, proof: viewProof, guide: viewGuide, settings: viewSettings }[ui.tab]();
     $('view').innerHTML = v;
     renderNav();
   }
@@ -349,6 +390,14 @@
     try {
       var res = Straja ? await Straja.scan() : Data.demoScan();
       S.scan = { apps: res.apps || [], assistantPkg: res.assistantPkg || '', ts: res.ts || Date.now() };
+      // termenul de valabilitate: reținem când am văzut prima dată un acces sensibil și uităm ce a dispărut
+      var seen = {}, rev = {};
+      S.scan.apps.forEach(function (a) {
+        if (!Core.sensitive(a)) return;
+        seen[a.pkg] = S.firstSeen[a.pkg] || S.scan.ts;
+        if (S.reviewed[a.pkg]) rev[a.pkg] = S.reviewed[a.pkg];
+      });
+      S.firstSeen = seen; S.reviewed = rev;
       save();
       if (Straja) {
         var c = await Straja.checkNow({ lang: lang() });
@@ -421,6 +470,12 @@
       if (i >= 0) S.userAi.splice(i, 1); else S.userAi.push(el.dataset.pkg);
       save(); render();
     },
+    review: function (el) { S.reviewed[el.dataset.pkg] = Date.now(); save(); toast(t('review.done')); render(); },
+    'show-stale': function () { ui.tab = 'apps'; ui.filter = 'stale'; render(); window.scrollTo(0, 0); },
+    'share-copy': async function () {
+      var d = Core.deviceRisk(apps());
+      toast((await copy(Core.shareSummary(d, S.scan && S.scan.ts))) ? t('others.copied') : t('err.settings'));
+    },
     trust: function (el) {
       var i = S.trusted.indexOf(el.dataset.pkg);
       if (i >= 0) S.trusted.splice(i, 1); else S.trusted.push(el.dataset.pkg);
@@ -466,6 +521,7 @@
     else if (k === 'interval') { S.watchMin = parseInt(el.value, 10); save(); if (ui.watching) setWatch(true); }
     else if (k === 'lang') { S.lang = el.value; save(); syncTexts(); if (S.weekly) setWeekly(true); render(); }
     else if (k === 'theme') { S.theme = el.value; save(); render(); }
+    else if (k === 'term') { S.termDays = parseInt(el.value, 10); save(); render(); }
     else if (k === 'secure') {
       ui.secure = el.checked;
       if (Straja) Straja.setSecure({ enabled: el.checked });
@@ -504,6 +560,16 @@
         var s = await Straja.getSecure(); ui.secure = !!s.secure;
         syncTexts();
       } catch (err) { /* plugin indisponibil: rămânem pe valorile implicite */ }
+      try {
+        var cs = await Straja.captureStatus();
+        ui.capture = { shot: !!cs.shot, rec: !!cs.rec, recording: !!cs.recording, shots: cs.shots || 0, last: cs.last || 0 };
+        Straja.addListener('capture', function (ev) {
+          if (!ev) return;
+          if (ev.kind === 'rec') ui.capture.recording = !!ev.on;
+          else { ui.capture.shots = ev.shots || ui.capture.shots + 1; ui.capture.last = ev.t || Date.now(); }
+          if (ui.tab === 'proof') render();
+        });
+      } catch (err) { /* versiune veche de Android sau plugin vechi: martorul rămâne inactiv */ }
       render();
     }
     if (LN) {
