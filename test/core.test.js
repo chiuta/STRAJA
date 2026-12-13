@@ -64,3 +64,28 @@ test('sortApps și eventKindKey', () => {
   assert.deepEqual(l.map((x) => x.label), ['C', 'A', 'B']);
   assert.equal(Core.eventKindKey('perm:images'), 'perm_images');
 });
+
+test('diffScans: prima scanare → null; acces nou/extins și dispărut', () => {
+  const cur = Core.signatureMap([{ pkg: 'a', notif: true }, { pkg: 'b', a11y: true, perms: ['z', 'y'] }, { pkg: 'c' }]);
+  assert.deepEqual(cur, { a: 'n', b: 'a,p:y,p:z' });
+  assert.equal(Core.diffScans(null, cur), null);
+  assert.equal(Core.diffScans([], cur), null);
+  const prev = { a: 'n', b: 'a', d: 'n' };
+  assert.deepEqual(Core.diffScans(prev, cur), { grown: ['b'], gone: ['d'] });
+  assert.deepEqual(Core.diffScans(cur, cur), { grown: [], gone: [] });
+  assert.deepEqual(Core.diffScans({}, { x: 'n' }), { grown: ['x'], gone: [] });
+});
+
+test('signatureMap ignoră intrări invalide; semnătura nu conține nume', () => {
+  assert.deepEqual(Core.signatureMap([null, {}, { pkg: 5, notif: true }, { pkg: 'p', assistant: true }]), { p: 's' });
+  assert.deepEqual(Core.signatureMap(undefined), {});
+});
+
+test('sanitizeState: tipuri greșite din stocare revin la valorile implicite', () => {
+  const D = { lang: null, done: {}, userAi: [], watchMin: 30, weekly: false };
+  assert.deepEqual(Core.sanitizeState('x', D), D);
+  assert.deepEqual(Core.sanitizeState([1], D), D);
+  const r = Core.sanitizeState({ lang: 'ro', done: [], userAi: {}, watchMin: '5', weekly: true, extra: 1 }, D);
+  assert.deepEqual(r, { lang: 'ro', done: {}, userAi: [], watchMin: 30, weekly: true });
+  assert.notEqual(r.done, D.done);
+});
