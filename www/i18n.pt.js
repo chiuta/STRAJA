@@ -10,7 +10,7 @@
     'home.scan': 'Analisar agora', 'home.scanning': 'A analisar…',
     'home.first.title': 'Descubra quem pode ler o seu telemóvel',
     'home.first.body': 'A primeira análise verifica, localmente no telemóvel, que apps têm acesso a notificações, acessibilidade, assistente digital, fotografias e SMS.',
-    'home.risk': 'Risco', 'home.hygiene': 'Higiene digital', 'home.lastscan': 'Última análise: {when}',
+    'scan.diff': 'Desde a análise anterior: {n} acessos novos ou alargados, {m} desaparecidos.', 'apps.count': '{n} aplicações apresentadas', 'home.risk': 'Risco', 'home.hygiene': 'Higiene digital', 'home.lastscan': 'Última análise: {when}',
     'home.summary.none': 'Nenhuma app tem acesso importante ao ecrã, às notificações ou às fotografias.',
     'home.summary': '{ai} agentes de IA · {notif} com acesso a notificações · {a11y} com acessibilidade',
     'home.top': 'Principais riscos', 'home.channels': 'As quatro vias de acesso',

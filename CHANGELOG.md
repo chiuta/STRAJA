@@ -2,6 +2,13 @@
 
 README files, the presentation page and the app are in 8 languages (en, ro, fr, it, es, pt, de, hu); this changelog is English only.
 
+## Unreleased
+
+- New: after each scan the Home screen shows what changed since the previous one (new or widened accesses, accesses that disappeared). Only a hash-free per-app flag signature is kept in local storage; no names leave the phone.
+- Accessibility: the app list announces the number of results while searching (polite live region).
+- Robustness: saved state is type-checked on load (`Core.sanitizeState`); a corrupted or hand-edited `localStorage` value of the wrong type no longer breaks rendering.
+- Tests: `test/improve.test.js` (signatures, scan diff, state sanitising, i18n parity of the new strings in 8 languages).
+
 ## 2.0.1 — 2026-12-11
 
 Adversarial audit of 2.0.0.

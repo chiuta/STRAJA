@@ -31,6 +31,7 @@ In November 2026 a news article warned that AI agents with the right permissions
 - **Background monitor** — A periodic check compares the phone with a baseline and notifies you about every new access. Nothing leaves the phone.
 - **One tap to the right screen** — Opens the exact system settings page to revoke an access; it never silently changes anything.
 - **Temporary access** — Grant access for one task and get a reminder to take it back after 15 minutes, 1 hour, 4 hours or a day.
+- **Changes since the last scan** — Home shows how many accesses are new or widened and how many disappeared.
 - **Protection guide** — A 12-item checklist from the article, a weekly review reminder, Signal screen security, and a message to send to your contacts.
 - **Private by design** — No INTERNET permission, no backup, screenshots of the app itself blocked, 8 languages, light and dark themes.
 

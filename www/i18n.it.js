@@ -10,7 +10,7 @@
     'home.scan': 'Scansiona ora', 'home.scanning': 'Scansione in corso…',
     'home.first.title': 'Scopri chi può leggere il tuo telefono',
     'home.first.body': 'La prima scansione controlla, in locale sul telefono, quali app hanno accesso a notifiche, accessibilità, assistente digitale, foto e SMS.',
-    'home.risk': 'Rischio', 'home.hygiene': 'Igiene digitale', 'home.lastscan': 'Ultima scansione: {when}',
+    'scan.diff': 'Dalla scansione precedente: {n} accessi nuovi o ampliati, {m} scomparsi.', 'apps.count': '{n} app mostrate', 'home.risk': 'Rischio', 'home.hygiene': 'Igiene digitale', 'home.lastscan': 'Ultima scansione: {when}',
     'home.summary.none': 'Nessuna app ha un accesso importante a schermo, notifiche o foto.',
     'home.summary': '{ai} agenti IA · {notif} con accesso alle notifiche · {a11y} con accessibilità',
     'home.top': 'Rischi principali', 'home.channels': 'Le quattro vie di accesso',

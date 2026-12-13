@@ -23,7 +23,7 @@
 
   // ---------------------------------------------------------------- stare
   var KEY = 'straja.v1';
-  var DEFAULTS = { lang: null, theme: 'auto', done: {}, userAi: [], trusted: [], scan: null, weekly: false, temps: [], registry: [], watchMin: 30, reviewed: {}, firstSeen: {}, termDays: 90, quarantine: null, journalAll: false };
+  var DEFAULTS = { lang: null, theme: 'auto', done: {}, userAi: [], trusted: [], scan: null, weekly: false, temps: [], registry: [], watchMin: 30, reviewed: {}, firstSeen: {}, termDays: 90, quarantine: null, journalAll: false, lastSig: null, scanDiff: null };
   var S = load();
   var ui = { tab: 'home', filter: 'all', q: '', tempFor: null, events: [], watching: false, secure: true, busy: false, lastAuto: 0, capture: { shot: false, rec: false, recording: false, shots: 0, last: 0 },
     decoy: { active: false, started: 0, events: [], present: false }, decoyResult: null, mirror: null, sdk: 0, quarantineMsg: null,
@@ -32,9 +32,7 @@
   function load() {
     var s = {};
     try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { s = {}; }
-    var out = {};
-    Object.keys(DEFAULTS).forEach(function (k) { out[k] = s[k] !== undefined ? s[k] : JSON.parse(JSON.stringify(DEFAULTS[k])); });
-    return out;
+    return Core.sanitizeState(s, DEFAULTS);
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* stocare indisponibilă */ } }
 
@@ -153,6 +151,7 @@
       '<section class="card hero"><div class="gwrap">' + gauge(d.risk, d.level) + '</div><div><h2 class="lvl ' + d.level + '">' + esc(t('level.' + d.level)) + '</h2>' +
       '<p>' + esc(summary) + '</p><p class="muted small">' + esc(t('home.lastscan', { when: fmtTime(S.scan.ts) })) + '</p>' + scanBtn + '</div></section>' +
       '<section class="card"><h2>' + esc(t('home.channels')) + '</h2><div class="chans">' + chans + '</div></section>' +
+      (S.scanDiff && (S.scanDiff.n || S.scanDiff.m) ? '<p class="banner" role="note">' + esc(t('scan.diff', { n: S.scanDiff.n, m: S.scanDiff.m })) + '</p>' : '') +
       (d.counts.stale ? '<p class="banner" role="note">' + esc(t('home.stale', { n: d.counts.stale })) + ' <button type="button" class="btn small" data-act="show-stale">' + esc(t('filter.stale')) + '</button></p>' : '') +
       (top ? '<section class="card"><h2>' + esc(t('home.top')) + '</h2><ul class="list">' + top + '</ul></section>' : '') +
       hygieneBlock() + whyCard();
@@ -222,6 +221,7 @@
       return true;
     });
   }
+  function countText() { return S.scan ? t('apps.count', { n: filtered().length }) : ''; }
   function appListHtml() {
     if (!S.scan) return '<p class="muted">' + esc(t('apps.noscan')) + '</p>';
     var l = filtered();
@@ -234,7 +234,7 @@
     }).join('');
     return header() + '<section class="card"><h2>' + esc(t('apps.title')) + '</h2>' +
       '<label class="lbl" for="q">' + esc(t('apps.search')) + '</label><input id="q" type="search" class="inp" value="' + esc(ui.q) + '" autocomplete="off">' +
-      '<div class="pills">' + chips + '</div></section><div id="applist">' + appListHtml() + '</div>' +
+      '<div class="pills">' + chips + '</div><p id="applist-n" class="muted small" role="status" aria-live="polite">' + countText() + '</p></section><div id="applist">' + appListHtml() + '</div>' +
       (S.scan ? '' : '<button type="button" class="btn primary" data-act="scan">' + esc(t('home.scan')) + '</button>');
   }
   function viewRegistry() {
@@ -525,6 +525,9 @@
     try {
       var res = Straja ? await Straja.scan() : Data.demoScan();
       S.scan = { apps: res.apps || [], assistantPkg: res.assistantPkg || '', ts: res.ts || Date.now() };
+      var sigNow = Core.signatureMap(S.scan.apps), dif = Core.diffScans(S.lastSig, sigNow);
+      S.scanDiff = dif ? { n: dif.grown.length, m: dif.gone.length } : null;
+      S.lastSig = sigNow;
       // termenul de valabilitate: reținem când am văzut prima dată un acces sensibil și uităm ce a dispărut
       var seen = {}, rev = {};
       S.scan.apps.forEach(function (a) {
@@ -765,7 +768,7 @@
   });
 
   document.addEventListener('input', function (ev) {
-    if (ev.target.id === 'q') { ui.q = ev.target.value; var l = $('applist'); if (l) l.innerHTML = appListHtml(); }
+    if (ev.target.id === 'q') { ui.q = ev.target.value; var l = $('applist'); if (l) l.innerHTML = appListHtml(); var cn = $('applist-n'); if (cn) cn.textContent = countText(); }
   });
 
   document.addEventListener('submit', function (ev) {

@@ -10,7 +10,7 @@
     'home.scan': 'Analyser maintenant', 'home.scanning': 'Analyse en cours…',
     'home.first.title': 'Découvrez qui peut lire votre téléphone',
     'home.first.body': 'La première analyse vérifie, localement sur votre téléphone, quelles applis ont accès aux notifications, à l’accessibilité, à l’assistant numérique, aux photos et aux SMS.',
-    'home.risk': 'Risque', 'home.hygiene': 'Hygiène numérique', 'home.lastscan': 'Dernière analyse : {when}',
+    'scan.diff': 'Depuis l’analyse précédente : {n} accès nouveaux ou élargis, {m} disparus.', 'apps.count': '{n} applications affichées', 'home.risk': 'Risque', 'home.hygiene': 'Hygiène numérique', 'home.lastscan': 'Dernière analyse : {when}',
     'home.summary.none': 'Aucune appli n’a d’accès important à l’écran, aux notifications ou aux photos.',
     'home.summary': '{ai} agents IA · {notif} avec accès aux notifications · {a11y} avec accessibilité',
     'home.top': 'Principaux risques', 'home.channels': 'Les quatre voies d’accès',

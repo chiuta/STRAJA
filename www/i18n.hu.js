@@ -10,7 +10,7 @@
     'home.scan': 'Vizsgálat most', 'home.scanning': 'Vizsgálat folyamatban…',
     'home.first.title': 'Tudja meg, ki olvashatja a telefonját',
     'home.first.body': 'Az első vizsgálat helyben, a telefonon ellenőrzi, mely appok férnek hozzá az értesítésekhez, a kisegítő lehetőségekhez, a digitális asszisztenshez, a fotókhoz és az SMS-ekhez.',
-    'home.risk': 'Kockázat', 'home.hygiene': 'Digitális higiénia', 'home.lastscan': 'Utolsó vizsgálat: {when}',
+    'scan.diff': 'Az előző vizsgálat óta: {n} új vagy bővült hozzáférés, {m} megszűnt.', 'apps.count': '{n} alkalmazás látható', 'home.risk': 'Kockázat', 'home.hygiene': 'Digitális higiénia', 'home.lastscan': 'Utolsó vizsgálat: {when}',
     'home.summary.none': 'Egyik app sem fér hozzá jelentős mértékben a képernyőhöz, az értesítésekhez vagy a fotókhoz.',
     'home.summary': '{ai} MI-ügynök · {notif} fér hozzá az értesítésekhez · {a11y} használ kisegítő lehetőséget',
     'home.top': 'Legfontosabb kockázatok', 'home.channels': 'A négy hozzáférési út',

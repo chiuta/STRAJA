@@ -10,7 +10,7 @@
     'home.scan': 'Jetzt prüfen', 'home.scanning': 'Prüfung läuft…',
     'home.first.title': 'Finden Sie heraus, wer Ihr Handy lesen kann',
     'home.first.body': 'Die erste Prüfung kontrolliert lokal auf Ihrem Handy, welche Apps Zugriff auf Benachrichtigungen, Bedienungshilfen, den digitalen Assistenten, Fotos und SMS haben.',
-    'home.risk': 'Risiko', 'home.hygiene': 'Digitale Hygiene', 'home.lastscan': 'Letzte Prüfung: {when}',
+    'scan.diff': 'Seit der letzten Prüfung: {n} neue oder erweiterte Zugriffe, {m} weggefallen.', 'apps.count': '{n} Apps angezeigt', 'home.risk': 'Risiko', 'home.hygiene': 'Digitale Hygiene', 'home.lastscan': 'Letzte Prüfung: {when}',
     'home.summary.none': 'Keine App hat wesentlichen Zugriff auf Bildschirm, Benachrichtigungen oder Fotos.',
     'home.summary': '{ai} KI-Agenten · {notif} mit Zugriff auf Benachrichtigungen · {a11y} mit Bedienungshilfen',
     'home.top': 'Größte Risiken', 'home.channels': 'Die vier Zugriffswege',

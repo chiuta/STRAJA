@@ -244,7 +244,61 @@
     return L.join('\n');
   }
 
+  /** Semnătura accesului unei aplicații (pentru compararea a două scanări). Doar accesuri, fără nume. */
+  function scanSignature(app) {
+    var flags = [];
+    if (app.notif) flags.push('n');
+    if (app.a11y) flags.push('a');
+    if (app.readsScreen) flags.push('r');
+    if (app.assistant) flags.push('s');
+    if (app.ime && !app.system) flags.push('k');
+    (app.perms || []).slice().sort().forEach(function (p) { flags.push('p:' + p); });
+    return flags.join(',');
+  }
+
+  /** Hartă pkg → semnătură pentru aplicațiile cu cel puțin un acces (stocată între scanări). */
+  function signatureMap(apps) {
+    var m = {};
+    (apps || []).forEach(function (a) {
+      if (!a || typeof a.pkg !== 'string') return;
+      var sig = scanSignature(a);
+      if (sig) m[a.pkg] = sig;
+    });
+    return m;
+  }
+
+  /**
+   * Compară scanarea anterioară cu cea curentă. `grown` = aplicații noi sau cu acces în plus,
+   * `gone` = aplicații care nu mai au niciun acces. Fără scanare anterioară (null) → null.
+   */
+  function diffScans(prev, cur) {
+    if (!prev || typeof prev !== 'object' || Array.isArray(prev)) return null;
+    var grown = [], gone = [];
+    Object.keys(cur || {}).forEach(function (pkg) {
+      var now = String(cur[pkg]).split(','), before = Object.prototype.hasOwnProperty.call(prev, pkg) ? String(prev[pkg]).split(',') : [];
+      if (now.some(function (f) { return before.indexOf(f) < 0; })) grown.push(pkg);
+    });
+    Object.keys(prev).forEach(function (pkg) { if (!Object.prototype.hasOwnProperty.call(cur || {}, pkg)) gone.push(pkg); });
+    return { grown: grown.sort(), gone: gone.sort() };
+  }
+
+  /** Aduce starea citită din stocare la tipurile din valorile implicite (un câmp de alt tip se ignoră). */
+  function sanitizeState(stored, defaults) {
+    var out = {}, s = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+    Object.keys(defaults).forEach(function (k) {
+      var d = defaults[k], v = s[k], okType;
+      if (v === undefined) okType = false;
+      else if (d === null) okType = true;
+      else if (Array.isArray(d)) okType = Array.isArray(v);
+      else if (typeof d === 'object') okType = v !== null && typeof v === 'object' && !Array.isArray(v);
+      else okType = typeof v === typeof d;
+      out[k] = okType ? v : JSON.parse(JSON.stringify(d));
+    });
+    return out;
+  }
+
   return {
+    scanSignature: scanSignature, signatureMap: signatureMap, diffScans: diffScans, sanitizeState: sanitizeState,
     W: W, PERM_KEYS: PERM_KEYS, DECL_KEYS: DECL_KEYS, KIND_KEYS: KIND_KEYS, LEVELS: LEVELS,
     detectAi: detectAi, agentProfile: agentProfile, appRisk: appRisk, sensitive: sensitive, staleInfo: staleInfo,
     reasonKey: reasonKey, decoyVerdict: decoyVerdict, probeVerdict: probeVerdict, journalDay: journalDay, probeWord: probeWord, ocrCandidates: ocrCandidates, code6: code6, shareSummary: shareSummary, parseShare: parseShare, STALE_FACTOR: STALE_FACTOR, levelOf: levelOf, deviceRisk: deviceRisk,
