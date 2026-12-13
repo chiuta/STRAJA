@@ -12,6 +12,8 @@ A STRAJA megmutatja, mely appok olvashatják az értesítéseit, a képernyőjé
 
 **[APK letöltése (Android)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-android.apk) · [IPA letöltése (iPhone, aláíratlan)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-ios-unsigned.ipa) · [Forráskód a GitHubon](https://github.com/chiuta/STRAJA)**
 
+> **Korlátozás: az audit csak Androidon működik.** Az alkalmazások auditja (értesítés-hozzáférés, kisegítő szolgáltatások, engedélyek) csak Androidon érhető el. iPhone-on az iOS elrejti a többi alkalmazás engedélyeit: a STRAJA csak útmutatót, kézi nyilvántartást és emlékeztetőket kínál, automatikus audit nélkül. Az IPA aláíratlan, valódi iPhone-okon nem ellenőrzött.
+
 <p align="center"><img src="docs/media/hu-home.webp" width="190"> <img src="docs/media/hu-apps.webp" width="190"> <img src="docs/media/hu-monitor.webp" width="190"> <img src="docs/media/hu-guide.webp" width="190"></p>
 
 ## Miért van STRAJA

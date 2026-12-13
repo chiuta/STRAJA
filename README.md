@@ -12,6 +12,8 @@ STRAJA shows which apps can read your notifications, your screen, your photos an
 
 **[Download APK (Android)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-android.apk) · [Download IPA (iPhone, unsigned)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-ios-unsigned.ipa) · [Source on GitHub](https://github.com/chiuta/STRAJA)**
 
+> **Limitation: Android only.** The audit of apps (notification access, accessibility, permissions) works only on Android. On iPhone, iOS hides other apps' permissions: STRAJA offers only the guide, a manual registry and reminders, with no automatic audit. The IPA is unsigned and not verified on real iPhones.
+
 <p align="center"><img src="docs/media/en-home.webp" width="190"> <img src="docs/media/en-apps.webp" width="190"> <img src="docs/media/en-monitor.webp" width="190"> <img src="docs/media/en-guide.webp" width="190"></p>
 
 ## Why STRAJA exists

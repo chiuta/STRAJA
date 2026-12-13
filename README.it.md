@@ -12,6 +12,8 @@ STRAJA mostra quali app possono leggere notifiche, schermo, foto e SMS, ti avvis
 
 **[Scarica l'APK (Android)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-android.apk) · [Scarica l'IPA (iPhone, non firmato)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-ios-unsigned.ipa) · [Sorgente su GitHub](https://github.com/chiuta/STRAJA)**
 
+> **Limite: audit solo su Android.** L'audit delle app (accesso alle notifiche, accessibilità, permessi) funziona solo su Android. Su iPhone, iOS nasconde i permessi delle altre app: STRAJA offre solo la guida, un registro manuale e promemoria, senza audit automatico. L'IPA non è firmato e non è verificato su iPhone reali.
+
 <p align="center"><img src="docs/media/it-home.webp" width="190"> <img src="docs/media/it-apps.webp" width="190"> <img src="docs/media/it-monitor.webp" width="190"> <img src="docs/media/it-guide.webp" width="190"></p>
 
 ## Perché esiste STRAJA

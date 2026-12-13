@@ -12,6 +12,8 @@ STRAJA zeigt, welche Apps Ihre Benachrichtigungen, Ihren Bildschirm, Ihre Fotos 
 
 **[APK herunterladen (Android)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-android.apk) · [IPA herunterladen (iPhone, unsigniert)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-ios-unsigned.ipa) · [Quellcode auf GitHub](https://github.com/chiuta/STRAJA)**
 
+> **Einschränkung: Audit nur unter Android.** Die App-Prüfung (Benachrichtigungszugriff, Bedienungshilfen, Berechtigungen) funktioniert nur unter Android. Auf dem iPhone verbirgt iOS die Berechtigungen anderer Apps: STRAJA bietet nur die Anleitung, ein manuelles Register und Erinnerungen, keine automatische Prüfung. Die IPA ist unsigniert und nicht auf echten iPhones geprüft.
+
 <p align="center"><img src="docs/media/de-home.webp" width="190"> <img src="docs/media/de-apps.webp" width="190"> <img src="docs/media/de-monitor.webp" width="190"> <img src="docs/media/de-guide.webp" width="190"></p>
 
 ## Warum es STRAJA gibt

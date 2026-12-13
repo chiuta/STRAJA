@@ -12,6 +12,8 @@ STRAJA îți arată ce aplicații pot citi notificările, ecranul, pozele și SM
 
 **[Descarcă APK (Android)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-android.apk) · [Descarcă IPA (iPhone, nesemnat)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-ios-unsigned.ipa) · [Sursa pe GitHub](https://github.com/chiuta/STRAJA)**
 
+> **Limitare: audit doar pe Android.** Auditul aplicațiilor (acces la notificări, accesibilitate, permisiuni) funcționează doar pe Android. Pe iPhone, iOS ascunde permisiunile altor aplicații: STRAJA oferă doar ghidul, un registru manual și memento-uri, fără audit automat. IPA-ul este nesemnat și neverificat pe iPhone-uri reale.
+
 <p align="center"><img src="docs/media/ro-home.webp" width="190"> <img src="docs/media/ro-apps.webp" width="190"> <img src="docs/media/ro-monitor.webp" width="190"> <img src="docs/media/ro-guide.webp" width="190"></p>
 
 ## De ce există STRAJA

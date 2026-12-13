@@ -12,6 +12,8 @@ A STRAJA mostra que apps podem ler as suas notificações, o ecrã, as fotografi
 
 **[Transferir APK (Android)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-android.apk) · [Transferir IPA (iPhone, não assinado)](https://github.com/chiuta/STRAJA/releases/latest/download/STRAJA-ios-unsigned.ipa) · [Código no GitHub](https://github.com/chiuta/STRAJA)**
 
+> **Limitação: auditoria apenas no Android.** A auditoria de apps (acesso a notificações, acessibilidade, permissões) só funciona no Android. No iPhone, o iOS oculta as permissões de outras apps: o STRAJA oferece apenas o guia, um registo manual e lembretes, sem auditoria automática. O IPA não está assinado nem verificado em iPhones reais.
+
 <p align="center"><img src="docs/media/pt-home.webp" width="190"> <img src="docs/media/pt-apps.webp" width="190"> <img src="docs/media/pt-monitor.webp" width="190"> <img src="docs/media/pt-guide.webp" width="190"></p>
 
 ## Porque existe a STRAJA
