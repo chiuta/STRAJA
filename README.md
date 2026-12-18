@@ -83,3 +83,7 @@ STRAJA is free and trade-free. If it helps you, you can buy the author a coffee:
 ## Licence
 
 Apache-2.0 © Alexandru‑Ionuț Chiuță (Alexio).
+
+## Quality and security
+
+Local check with Node 22 (`node --test "test/*.test.js"`): 17 passed, 3 failed (including `android-bridge` and `plus` suites) — failures not yet investigated; project targets newer Node in CI. Vulnerability reporting: [SECURITY.md](SECURITY.md). Dependency updates: Dependabot (npm, GitHub Actions).
