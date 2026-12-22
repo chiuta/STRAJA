@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Generates docs/index.html and README*.md from tools/site_data.py. Run: python3 tools/gen_site.py"""
-import json, os, sys
+import base64, hashlib, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from site_data import LANGS, NAMES, T, VERSION, DATE
 from site_data3 import MORE, MORE_H
@@ -37,11 +37,19 @@ def readme(l):
           '## ' + s['sup'], '', '%s <%s>' % (t['sup'], COFFEE), '', '## ' + s['lic'], '', 'Apache-2.0 © Alexandru‑Ionuț Chiuță (Alexio).', '']
     open(os.path.join(ROOT, fn), 'w', encoding='utf-8').write('\n'.join(o))
 
+def with_csp(html):
+    """Adds a CSP meta tag; every inline script is allowed only by its SHA-256 hash."""
+    h = ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(m.encode('utf-8')).digest()).decode()
+                 for m in re.findall(r'<script\b[^>]*>(.*?)</script>', html, re.S))
+    csp = ("default-src 'none'; script-src " + h + "; style-src 'unsafe-inline'; img-src 'self' data:; "
+           "media-src 'self'; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'")
+    return re.sub(r'(<meta charset=[^>]*>)', lambda m: m.group(1) + '\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">', html, count=1)
+
 def page():
     data = {l: dict(T[l], **T2[l], name=NAMES[l], more=MORE[l], more_h=MORE_H[l]) for l in LANGS}
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     html = PAGE.replace('%%DATA%%', js).replace('%%APK%%', APK).replace('%%IPA%%', IPA).replace('%%REPO%%', REPO).replace('%%COFFEE%%', COFFEE).replace('%%VERSION%%', VERSION).replace('%%DATE%%', DATE)
-    open(os.path.join(ROOT, 'docs', 'index.html'), 'w', encoding='utf-8').write(html)
+    open(os.path.join(ROOT, 'docs', 'index.html'), 'w', encoding='utf-8').write(with_csp(html))
 
 PAGE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'page_template.html'), encoding='utf-8').read()
 

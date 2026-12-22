@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8FG5CFia5Tr2eTnD96RpxHdhXArcIJK1z5n+FI5xA9E='; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07242b">
 <meta name="color-scheme" content="dark">
@@ -221,8 +222,8 @@ footer{text-align:center;color:var(--dim);padding:2rem 1rem 4rem}
 <section id="who"><div class="tabs" id="tabs" role="tablist"></div><div class="panel" id="panel" role="tabpanel"></div></section>
 <h2 id="demo_h"></h2><p id="demo_intro"></p>
 <div class="demo" id="demo"></div>
-<h2 id="shots_h"></h2><div class="shots" id="shots"></div>
-<h2 id="clips_h"></h2><p class="mnote" id="clips_note"></p><div class="clips" id="clips"></div>
+<h2 id="shots_h"></h2><div class="shots" id="shots" tabindex="0" role="region" aria-labelledby="shots_h"></div>
+<h2 id="clips_h"></h2><p class="mnote" id="clips_note"></p><div class="clips" id="clips" tabindex="0" role="region" aria-labelledby="clips_h"></div>
 <h2 id="feat_h"></h2><div class="grid" id="feats"></div>
 <h3 id="more_h"></h3><ul class="lim" id="more"></ul>
 <dialog id="lb" aria-label="Screenshot"><img id="lbi" alt=""><p id="lbt"></p><button id="lbc" autofocus></button></dialog>
