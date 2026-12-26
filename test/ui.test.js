@@ -39,6 +39,7 @@ function androidMock() {
       getSecure: async () => ({ secure: true }),
       setSecure: async (a) => { calls.push(['setSecure', a]); return { secure: a.enabled }; },
       openSettings: async (a) => { calls.push(['openSettings', a]); },
+      openReleases: async () => { calls.push(['openReleases']); },
       setTexts: async (a) => { calls.push(['setTexts', a]); },
       acceptBaseline: async () => { calls.push(['baseline']); },
       clearEvents: async () => { calls.push(['clearEvents']); }
@@ -211,6 +212,24 @@ test('Android: textele notificărilor native sunt trimise în limba aleasă', as
   clickAct(b.w, 'tab', '[data-v="settings"]');
   const sel = b.$('#lg'); sel.value = 'fr'; sel.dispatchEvent(new b.w.Event('change', { bubbles: true })); await tick();
   assert.match(m.calls.filter((c) => c[0] === 'setTexts').pop()[1].texts.title, /nouvel accès/);
+});
+
+test('versiune nouă: doar la apăsare, cu gazda și IP-ul spuse lângă buton; adresa fixă e în codul nativ', async () => {
+  const m = androidMock(); const b = boot({ cap: m.cap, lang: 'en' }); await tick(30);
+  clickAct(b.w, 'tab', '[data-v="settings"]');
+  assert.ok(!m.calls.some((c) => c[0] === 'openReleases'), 'nimic nu se deschide singur');
+  assert.match(b.$('#view').textContent, /github\.com.*IP address/);
+  clickAct(b.w, 'releases'); await tick();
+  assert.equal(m.calls.filter((c) => c[0] === 'openReleases').length, 1);
+  const root = path.join(__dirname, '..');
+  const src = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+  const url = /"https:\/\/github\.com\/chiuta\/STRAJA\/releases"/;
+  assert.match(src('android/app/src/main/java/tf/trom/straja/StrajaPlugin.java'), url);
+  assert.match(src('ios/App/App/AppDelegate.swift'), url);
+  assert.match(src('android/app/src/main/AndroidManifest.xml'), /android\.permission\.INTERNET" tools:node="remove"/);
+  const web = boot(); await tick(); clickAct(web.w, 'tab', '[data-v="settings"]');
+  assert.ok(!web.$('[data-act="releases"]'), 'în browser nu există parte nativă');
+  assert.deepEqual(b.errors, []);
 });
 
 test('reset șterge datele locale', async () => {

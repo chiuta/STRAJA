@@ -467,7 +467,8 @@
       '<div class="acts">' + (S.scan ? btn('export', t('settings.export'), {}) : '') + btn('reset', t('settings.reset'), {}, 'btn small danger') + '</div></section>' +
       (isAndroid ? shizukuCard() : '') +
       '<section class="card"><h2>' + esc(t('about.title')) + '</h2><p>' + esc(t('about.privacy')) + '</p><h3>' + esc(t('about.limits.title')) + '</h3><ul class="plain">' + limits + '</ul>' +
-      '<p class="muted small">' + esc(t('about.src')) + '</p><p class="muted small">' + esc(t('about.version', { v: VERSION })) + '</p></section>';
+      '<p class="muted small">' + esc(t('about.src')) + '</p><p class="muted small">' + esc(t('about.version', { v: VERSION })) + '</p>' +
+      (isNative ? '<div class="acts">' + btn('releases', t('update.btn'), {}) + '</div><p class="muted small">' + esc(t('update.note')) + '</p>' : '') + '</section>';
   }
 
   function shizukuCard() {
@@ -603,6 +604,11 @@
     tab: function (el) { ui.tab = el.dataset.v; ui.tempFor = null; render(); window.scrollTo(0, 0); },
     scan: function () { return doScan(false); },
     open: function (el) { return openSettings(el.dataset.target, el.dataset.pkg); },
+    // doar la apăsare: partea nativă deschide pagina de lansări în browser; STRAJA nu contactează nimic
+    releases: async function () {
+      var P = isAndroid ? Straja : plugin('StrajaOcr');
+      try { await P.openReleases(); } catch (e) { toast(t('update.fail')); }
+    },
     filter: function (el) { ui.filter = el.dataset.v; render(); },
     'temp-open': function (el) { ui.tempFor = ui.tempFor === el.dataset.pkg ? null : el.dataset.pkg; render(); },
     'temp-set': function (el) { return scheduleTemp(el.dataset.pkg, el.dataset.label, parseInt(el.dataset.min, 10)); },

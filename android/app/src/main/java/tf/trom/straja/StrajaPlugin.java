@@ -136,6 +136,23 @@ public class StrajaPlugin extends Plugin {
         }
     }
 
+    // ---- versiune nouă: doar la atingerea butonului, deschide pagina de lansări în browser ----
+
+    /** Adresă fixă, fără date de pe telefon; aplicația nu face nicio cerere de rețea (nu are INTERNET). */
+    private static final String RELEASES_URL = "https://github.com/chiuta/STRAJA/releases";
+
+    @PluginMethod
+    public void openReleases(PluginCall call) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("browser_unavailable");
+        }
+    }
+
     // ---- monitorizare ----
 
     @PluginMethod

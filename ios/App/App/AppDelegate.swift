@@ -62,9 +62,19 @@ public class StrajaOcrPlugin: CAPPlugin, CAPBridgedPlugin, PHPickerViewControlle
     public let identifier = "StrajaOcrPlugin"
     public let jsName = "StrajaOcr"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openReleases", returnType: CAPPluginReturnPromise)
     ]
     private var pending: CAPPluginCall?
+
+    /// Doar la atingerea butonului: deschide pagina de lansări în browser; aplicația nu face nicio cerere de rețea.
+    @objc func openReleases(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            UIApplication.shared.open(URL(string: "https://github.com/chiuta/STRAJA/releases")!, options: [:]) { ok in
+                if ok { call.resolve() } else { call.reject("browser_unavailable") }
+            }
+        }
+    }
 
     @objc func pick(_ call: CAPPluginCall) {
         pending = call

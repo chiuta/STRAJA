@@ -35,6 +35,7 @@ En novembre 2026, un article de presse alertait : des agents IA dotés des bonne
 - **Accès temporaire** — Accordez un accès pour une tâche et recevez un rappel pour le retirer après 15 minutes, 1 heure, 4 heures ou un jour.
 - **Guide de protection** — Une liste de 12 points tirée de l'article, un rappel hebdomadaire, la sécurité d'écran de Signal et un message à envoyer à vos contacts.
 - **Privée par conception** — Pas de permission INTERNET, pas de sauvegarde, captures d'écran de l'application bloquées, 8 langues, thèmes clair et sombre.
+- **Nouvelle version, seulement à la demande** — Un bouton des Réglages ouvre dans votre navigateur la page des versions sur github.com ; GitHub voit alors votre adresse IP. STRAJA ne fait aucune requête réseau et n’a toujours pas la permission INTERNET.
 
 ### Nouveau dans la 2.0 : des preuves, pas seulement un inventaire
 

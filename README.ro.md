@@ -35,6 +35,7 @@ STRAJA îți arată ce aplicații pot citi notificările, ecranul, pozele și SM
 - **Acces temporar** — Dai acces pentru o sarcină și primești un memento să-l retragi după 15 minute, 1 oră, 4 ore sau o zi.
 - **Ghid de protecție** — O listă de 12 puncte din articol, memento săptămânal, protecția ecranului în Signal și un mesaj pentru contactele tale.
 - **Privată prin construcție** — Fără permisiunea INTERNET, fără backup, capturile de ecran ale aplicației sunt blocate, 8 limbi, teme deschisă și închisă.
+- **Versiune nouă, doar la apăsare** — Un buton din Setări deschide în browser pagina de lansări de pe github.com; GitHub vă va vedea adresa IP. STRAJA nu face nicio cerere de rețea și tot nu are permisiunea INTERNET.
 
 ### Nou în 2.0: dovezi, nu doar inventar
 

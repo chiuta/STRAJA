@@ -35,6 +35,7 @@ En noviembre de 2026 un artículo de prensa advertía de que los agentes de IA c
 - **Acceso temporal** — Concede acceso para una tarea y recibe un recordatorio para retirarlo a los 15 minutos, 1 hora, 4 horas o un día.
 - **Guía de protección** — Una lista de 12 puntos del artículo, recordatorio semanal, seguridad de pantalla de Signal y un mensaje para tus contactos.
 - **Privada por diseño** — Sin permiso INTERNET, sin copia de seguridad, capturas de la propia app bloqueadas, 8 idiomas, temas claro y oscuro.
+- **Versión nueva, solo cuando usted lo pide** — Un botón de Ajustes abre en el navegador la página de versiones en github.com; GitHub ve entonces su dirección IP. STRAJA no hace ninguna petición de red y sigue sin el permiso INTERNET.
 
 ### Novedades de la 2.0: pruebas, no solo inventario
 

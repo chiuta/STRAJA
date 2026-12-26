@@ -2,6 +2,11 @@
 
 README files, the presentation page and the app are in 8 languages (en, ro, fr, it, es, pt, de, hu); this changelog is English only.
 
+## Nelansat — 2026-12-26
+
+* Buton „Caută versiune nouă” în Setări (Android și iOS): deschide în browser pagina de lansări de pe github.com, doar la apăsare. GitHub vă va vedea adresa IP; STRAJA nu face nicio cerere de rețea și nu primește permisiunea INTERNET.
+* Versiunea rămâne 2.0.1: fără secretele de semnare, CI ar semna o lansare nouă cu o cheie temporară.
+
 ## 2.0.1 — 2026-12-11
 
 Adversarial audit of 2.0.0.

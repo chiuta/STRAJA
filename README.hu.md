@@ -35,6 +35,7 @@ A STRAJA megmutatja, mely appok olvashatják az értesítéseit, a képernyőjé
 - **Ideiglenes hozzáférés** — Adjon hozzáférést egy feladatra, és 15 perc, 1 óra, 4 óra vagy egy nap múlva emlékeztetőt kap a visszavonásra.
 - **Védelmi útmutató** — 12 pontos ellenőrzőlista a cikkből, heti emlékeztető, a Signal képernyővédelme és egy üzenet az ismerőseinek.
 - **Tervezésből privát** — Nincs INTERNET-engedély, nincs biztonsági mentés, az app saját képernyőképei tiltottak, 8 nyelv, világos és sötét téma.
+- **Új verzió, csak kérésre** — A Beállítások egyik gombja megnyitja a böngészőben a github.com kiadási oldalát; a GitHub ekkor látja az IP-címét. A STRAJA maga nem küld hálózati kérést, és továbbra sincs INTERNET-engedélye.
 
 ### Újdonság a 2.0-ban: bizonyíték, nem csak leltár
 

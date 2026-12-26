@@ -35,6 +35,7 @@ A novembre 2026 un articolo di stampa avvertiva che gli agenti IA con i permessi
 - **Accesso temporaneo** — Dai accesso per un compito e ricevi un promemoria per revocarlo dopo 15 minuti, 1 ora, 4 ore o un giorno.
 - **Guida alla protezione** — Una lista di 12 punti tratta dall'articolo, promemoria settimanale, sicurezza dello schermo di Signal e un messaggio per i tuoi contatti.
 - **Privata per progetto** — Nessun permesso INTERNET, nessun backup, screenshot dell'app bloccati, 8 lingue, temi chiaro e scuro.
+- **Nuova versione, solo quando lo chiedete** — Un pulsante nelle Impostazioni apre nel browser la pagina delle versioni su github.com; GitHub vede allora il vostro indirizzo IP. STRAJA non fa alcuna richiesta di rete e non ha ancora il permesso INTERNET.
 
 ### Novità della 2.0: prove, non solo un inventario
 

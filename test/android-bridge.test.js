@@ -12,7 +12,7 @@ const bridgeFile = path.join(__dirname, '../node_modules/@capacitor/android/capa
 const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
 
 const METHODS = {
-  Straja: ['scan', 'watchStatus', 'events', 'getSecure', 'setTexts', 'checkNow', 'watch', 'setSecure', 'acceptBaseline', 'clearEvents', 'openSettings', 'info', 'captureStatus', 'shizukuStatus', 'shizukuRequest', 'revoke', 'autoRevoke', 'listenerStatus', 'probeStart', 'probeStop', 'journalSet', 'decoyStatus', 'decoyStart', 'decoyStop', 'mirror', 'addListener', 'removeListener'],
+  Straja: ['scan', 'watchStatus', 'events', 'getSecure', 'setTexts', 'checkNow', 'watch', 'setSecure', 'acceptBaseline', 'clearEvents', 'openSettings', 'openReleases', 'info', 'captureStatus', 'shizukuStatus', 'shizukuRequest', 'revoke', 'autoRevoke', 'listenerStatus', 'probeStart', 'probeStop', 'journalSet', 'decoyStatus', 'decoyStart', 'decoyStop', 'mirror', 'addListener', 'removeListener'],
   LocalNotifications: ['checkPermissions', 'requestPermissions', 'schedule', 'cancel', 'addListener', 'removeListener', 'removeAllListeners']
 };
 

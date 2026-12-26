@@ -35,6 +35,7 @@ Im November 2026 warnte ein Presseartikel, dass KI-Agenten mit den passenden Ber
 - **Befristeter Zugriff** — Geben Sie Zugriff für eine Aufgabe und erhalten Sie nach 15 Minuten, 1 Stunde, 4 Stunden oder einem Tag eine Erinnerung zum Entziehen.
 - **Schutz-Leitfaden** — Eine Checkliste mit 12 Punkten aus dem Artikel, wöchentliche Erinnerung, Signal-Bildschirmschutz und eine Nachricht für Ihre Kontakte.
 - **Privat von Grund auf** — Keine INTERNET-Berechtigung, kein Backup, Screenshots der App selbst blockiert, 8 Sprachen, helles und dunkles Design.
+- **Neue Version nur auf Knopfdruck** — Eine Taste in den Einstellungen öffnet die Release-Seite auf github.com im Browser; GitHub sieht dann Ihre IP-Adresse. STRAJA selbst stellt keine Netzwerkanfrage und hat weiterhin keine INTERNET-Berechtigung.
 
 ### Neu in 2.0: Belege statt nur Inventar
 

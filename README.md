@@ -35,6 +35,7 @@ In November 2026 a news article warned that AI agents with the right permissions
 - **Temporary access** — Grant access for one task and get a reminder to take it back after 15 minutes, 1 hour, 4 hours or a day.
 - **Protection guide** — A 12-item checklist from the article, a weekly review reminder, Signal screen security, and a message to send to your contacts.
 - **Private by design** — No INTERNET permission, no backup, screenshots of the app itself blocked, 8 languages, light and dark themes.
+- **New version check, only when you tap it** — A button in Settings opens the releases page on github.com in your browser; GitHub then sees your IP address. STRAJA itself makes no network request and still has no INTERNET permission.
 
 ### New in 2.0: proof, not just inventory
 

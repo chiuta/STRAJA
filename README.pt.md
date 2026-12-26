@@ -35,6 +35,7 @@ Em novembro de 2026, um artigo de imprensa alertava que os agentes de IA com as 
 - **Acesso temporário** — Dê acesso para uma tarefa e receba um lembrete para o retirar passados 15 minutos, 1 hora, 4 horas ou um dia.
 - **Guia de proteção** — Uma lista de 12 itens do artigo, lembrete semanal, proteção de ecrã do Signal e uma mensagem para os seus contactos.
 - **Privada por conceção** — Sem permissão INTERNET, sem cópia de segurança, capturas da própria app bloqueadas, 8 idiomas, temas claro e escuro.
+- **Nova versão, só quando pede** — Um botão nas Definições abre no navegador a página de versões no github.com; o GitHub vê então o seu endereço IP. A STRAJA não faz nenhum pedido de rede e continua sem a permissão INTERNET.
 
 ### Novidades da 2.0: provas, não apenas inventário
 
