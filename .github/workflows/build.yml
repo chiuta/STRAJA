@@ -205,20 +205,26 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: [android, ios, smoke]
     runs-on: ubuntu-26.04
+    env:
+      # Fără cheia proprie, APK-ul e semnat cu o cheie temporară: se compilează și se testează, dar nu se publică.
+      HAS_ANDROID_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
+      - name: Fără secretele de semnare nu se publică nimic
+        if: env.HAS_ANDROID_KEY != 'true'
+        run: echo "::notice::Lipsește ANDROID_KEYSTORE_BASE64 - nu se publică și nu se suprascrie nicio lansare."
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
         with:
           path: dist
           merge-multiple: true
       - name: Release pe tag
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') && env.HAS_ANDROID_KEY == 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
           generate_release_notes: true
       - name: Release automat din versiunea curentă
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') && github.ref == 'refs/heads/main' }}
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') && github.ref == 'refs/heads/main' && env.HAS_ANDROID_KEY == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

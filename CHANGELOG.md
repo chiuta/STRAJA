@@ -6,6 +6,7 @@ README files, the presentation page and the app are in 8 languages (en, ro, fr, 
 
 * Buton „Caută versiune nouă” în Setări (Android și iOS): deschide în browser pagina de lansări de pe github.com, doar la apăsare. GitHub vă va vedea adresa IP; STRAJA nu face nicio cerere de rețea și nu primește permisiunea INTERNET.
 * Versiunea rămâne 2.0.1: fără secretele de semnare, CI ar semna o lansare nouă cu o cheie temporară.
+* CI: fără `ANDROID_KEYSTORE_BASE64` se compilează și se testează, dar nu se publică nicio lansare.
 
 ## 2.0.1 — 2026-12-11
 
