@@ -14,7 +14,7 @@ jobs:
   test:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: latest
@@ -28,7 +28,7 @@ jobs:
     needs: test
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: latest
@@ -101,7 +101,7 @@ jobs:
     needs: android
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v5
         with:
           name: STRAJA-android
@@ -126,7 +126,7 @@ jobs:
     env:
       HAS_SIGNING: ${{ secrets.IOS_CERT_P12_BASE64 != '' && secrets.IOS_PROFILE_BASE64 != '' && secrets.IOS_TEAM_ID != '' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: latest
@@ -212,7 +212,7 @@ jobs:
       - name: Fără secretele de semnare nu se publică nimic
         if: env.HAS_ANDROID_KEY != 'true'
         run: echo "::notice::Lipsește ANDROID_KEYSTORE_BASE64 - nu se publică și nu se suprascrie nicio lansare."
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v5
         with:
           path: dist
