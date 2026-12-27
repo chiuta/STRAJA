@@ -64,7 +64,7 @@ _Die iPhone-Datei ist nicht mit einem Apple-Entwicklerzertifikat signiert; Sidel
 
 ## Build
 
-Benötigt Node 24 oder neuer und JDK 21. Führen Sie npm install, npm test und dann npx cap sync aus. Der GitHub-Actions-Workflow baut die signierte APK und die unsignierte IPA und hängt sie an jedes v*-Tag.
+Benötigt Node 24 oder neuer und JDK 21. Führen Sie npm install, npm test und dann npx cap sync aus. Der GitHub-Actions-Workflow baut die signierte APK und die unsignierte IPA und hängt sie an jedes v*-Tag. Releases werden nur veröffentlicht, wenn die Android-Signatur-Secrets gesetzt sind; ohne sie wird nur gebaut und getestet.
 
 ## Datenschutz
 

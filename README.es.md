@@ -64,7 +64,7 @@ _El archivo para iPhone no está firmado con un certificado de desarrollador de 
 
 ## Compilación
 
-Requiere Node 24 o posterior y JDK 21. Ejecuta npm install, npm test y luego npx cap sync. El flujo de GitHub Actions construye el APK firmado y el IPA sin firmar y los adjunta a cada etiqueta v*.
+Requiere Node 24 o posterior y JDK 21. Ejecuta npm install, npm test y luego npx cap sync. El flujo de GitHub Actions construye el APK firmado y el IPA sin firmar y los adjunta a cada etiqueta v*. Las versiones solo se publican si los secretos de firma de Android están configurados; sin ellos solo compila y prueba.
 
 ## Privacidad
 

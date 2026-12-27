@@ -64,7 +64,7 @@ _Az iPhone-fájl nincs Apple fejlesztői tanúsítvánnyal aláírva; a telepít
 
 ## Építés
 
-Node 24 vagy újabb és JDK 21 szükséges. Futtassa az npm install, npm test, majd az npx cap sync parancsot. A GitHub Actions munkafolyamat felépíti az aláírt APK-t és az aláíratlan IPA-t, és minden v* címkéhez csatolja.
+Node 24 vagy újabb és JDK 21 szükséges. Futtassa az npm install, npm test, majd az npx cap sync parancsot. A GitHub Actions munkafolyamat felépíti az aláírt APK-t és az aláíratlan IPA-t, és minden v* címkéhez csatolja. Kiadás csak akkor jelenik meg, ha az Android aláíró titkok be vannak állítva; nélkülük csak fordít és tesztel.
 
 ## Adatvédelem
 

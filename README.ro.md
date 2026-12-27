@@ -64,7 +64,7 @@ _Fișierul pentru iPhone nu este semnat cu un certificat de dezvoltator Apple; u
 
 ## Construire
 
-Necesită Node 24 sau mai nou și JDK 21. Rulează npm install, npm test, apoi npx cap sync. Fluxul GitHub Actions construiește APK-ul semnat și IPA-ul nesemnat și le atașează la fiecare etichetă v*.
+Necesită Node 24 sau mai nou și JDK 21. Rulează npm install, npm test, apoi npx cap sync. Fluxul GitHub Actions construiește APK-ul semnat și IPA-ul nesemnat și le atașează la fiecare etichetă v*. Lansările se publică doar când secretele de semnare Android sunt setate; fără ele doar compilează și testează.
 
 ## Confidențialitate
 

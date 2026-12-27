@@ -64,7 +64,7 @@ _Le fichier iPhone n'est pas signé avec un certificat développeur Apple ; les 
 
 ## Construction
 
-Nécessite Node 24 ou plus récent et JDK 21. Lancez npm install, npm test, puis npx cap sync. Le workflow GitHub Actions construit l'APK signé et l'IPA non signé et les joint à chaque étiquette v*.
+Nécessite Node 24 ou plus récent et JDK 21. Lancez npm install, npm test, puis npx cap sync. Le workflow GitHub Actions construit l'APK signé et l'IPA non signé et les joint à chaque étiquette v*. Les versions ne sont publiées que si les secrets de signature Android sont définis ; sans eux, il ne fait que compiler et tester.
 
 ## Confidentialité
 
